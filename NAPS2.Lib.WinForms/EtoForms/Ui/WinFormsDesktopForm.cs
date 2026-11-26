@@ -19,7 +19,7 @@ namespace NAPS2.EtoForms.Ui;
 public class WinFormsDesktopForm : DesktopForm
 {
     private readonly Dictionary<DesktopToolbarMenuType, WF.ToolStripSplitButton> _menuButtons = new();
-    private readonly ToolbarFormatter _toolbarFormatter = new(new StringWrapper());
+    private readonly ToolbarFormatter _toolbarFormatter = new(new StringWrapper(), wrapText: false);
     private readonly WF.Form _form;
     private WF.ToolStrip _mainToolStrip = null!;
     private WF.ToolStrip _profilesToolStrip = null!;
@@ -27,6 +27,12 @@ public class WinFormsDesktopForm : DesktopForm
     private readonly PapelServices _papel;
     private WF.SplitContainer _consoleSplit = null!;
     private PapelConsoleView? _consoleView;
+    private readonly UiImageList _uiImageList;
+    private readonly Font _toolbarFont = Blanco.Font(10.5f);
+    private readonly Font _wordmarkFont = Blanco.Font(13f);
+    private readonly Font _menuFont = Blanco.Font(10f);
+    private readonly Font _zoomFont = Blanco.Font(15f);
+    private WF.ToolStripLabel? _infoLabel;
 
     public WinFormsDesktopForm(
         Naps2Config config,
@@ -55,6 +61,7 @@ public class WinFormsDesktopForm : DesktopForm
             editWithController)
     {
         _papel = papel;
+        _uiImageList = imageList;
         _form = this.ToNative();
         _form.FormClosing += OnFormClosing;
 
@@ -63,6 +70,31 @@ public class WinFormsDesktopForm : DesktopForm
 
         Load += (_, _) => colorScheme.ColorSchemeChanged += ColorSchemeChanged;
         UnLoad += (_, _) => colorScheme.ColorSchemeChanged -= ColorSchemeChanged;
+        Load += (_, _) =>
+        {
+            _uiImageList.ImagesUpdated += OnImagesUpdated;
+            UpdateInfoLabel();
+        };
+        UnLoad += (_, _) => _uiImageList.ImagesUpdated -= OnImagesUpdated;
+    }
+
+    private void OnImagesUpdated(object? sender, ImageListEventArgs e) =>
+        Invoker.Current.InvokeDispatch(UpdateInfoLabel);
+
+    private void UpdateInfoLabel()
+    {
+        // The base constructor builds the toolbar before this class's constructor has set its fields
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        if (_infoLabel == null || _uiImageList == null || _papel == null) return;
+        int count = _uiImageList.Images.Count;
+        var pages = count == 0 ? "" : count == 1 ? "1 page" : $"{count} pages";
+        var title = _papel.Session.Title.Trim();
+        _infoLabel.Text = (title, pages) switch
+        {
+            ("", _) => pages,
+            (_, "") => title,
+            _ => $"{title}  ·  {pages}"
+        };
     }
 
     private void ColorSchemeChanged(object? sender, EventArgs e)
@@ -107,19 +139,55 @@ public class WinFormsDesktopForm : DesktopForm
         // Disabled buttons don't prevent click events from being sent to the listview below the button, so without this
         // "mouse catcher" control you could e.g. spam click zoom out until it's maxed and then accidentally keep
         // clicking and change the listview selection.
+        var back = _colorScheme.BackgroundColor.ToSD();
         var mouseCatcher = new WF.Button
         {
-            BackColor = Color.White,
-            Size = new Size(45, 23),
-            FlatStyle = WF.FlatStyle.Flat
+            BackColor = back,
+            Size = new Size(64, 32),
+            FlatStyle = WF.FlatStyle.Flat,
+            TabStop = false
         };
+        mouseCatcher.FlatAppearance.BorderSize = 0;
+        mouseCatcher.FlatAppearance.MouseOverBackColor = back;
+        mouseCatcher.FlatAppearance.MouseDownBackColor = back;
         return L.Row(
             GetSidebarButton(),
             L.Overlay(
                 L.Row(mouseCatcher.ToEto().AlignTrailing()),
-                GetZoomButtons()
+                L.Row(
+                    TextButton("−", "Zoom out", Commands.ZoomOut).AlignTrailing(),
+                    TextButton("+", "Zoom in", Commands.ZoomIn).AlignTrailing())
             )
         );
+    }
+
+    /// <summary>A borderless button that is only a glyph: muted, darkening on hover.</summary>
+    private Eto.Forms.Control TextButton(string text, string name, Command command)
+    {
+        var back = _colorScheme.BackgroundColor.ToSD();
+        var fore = _colorScheme.ForegroundColor.ToSD();
+        var muted = Blanco.Muted(back, fore);
+        var button = new WF.Button
+        {
+            Text = text,
+            AccessibleName = name,
+            Font = _zoomFont,
+            ForeColor = muted,
+            BackColor = back,
+            FlatStyle = WF.FlatStyle.Flat,
+            Size = new Size(32, 32),
+            Cursor = WF.Cursors.Hand,
+            TabStop = false,
+            Enabled = command.Enabled
+        };
+        button.FlatAppearance.BorderSize = 0;
+        button.FlatAppearance.MouseOverBackColor = back;
+        button.FlatAppearance.MouseDownBackColor = back;
+        button.MouseEnter += (_, _) => button.ForeColor = fore;
+        button.MouseLeave += (_, _) => button.ForeColor = muted;
+        button.Click += (_, _) => command.Execute();
+        command.EnabledChanged += (_, _) => button.Enabled = command.Enabled;
+        return button.ToEto();
     }
 
     private WF.ListView NativeListView => ((WinFormsListView<UiImage>) _listView).NativeControl;
@@ -133,7 +201,36 @@ public class WinFormsDesktopForm : DesktopForm
         }
         _mainToolStrip.SuspendLayout();
         base.CreateToolbarsAndMenus();
+        ArrangeBlancoToolbar();
         _mainToolStrip.ResumeLayout();
+    }
+
+    /// <summary>
+    /// Wordmark and document info on the left, the commands pushed to the right edge.
+    /// </summary>
+    private void ArrangeBlancoToolbar()
+    {
+        var commands = _mainToolStrip.Items.Cast<WF.ToolStripItem>()
+            .Where(item => item is not WF.ToolStripLabel)
+            .ToList();
+        _mainToolStrip.Items.Clear();
+
+        _mainToolStrip.Items.Add(new WF.ToolStripLabel("papel")
+        {
+            Font = _wordmarkFont,
+            Tag = BlancoToolStripRenderer.STRONG_TAG,
+            Margin = new WF.Padding(0, 0, 18, 0)
+        });
+        _infoLabel = new WF.ToolStripLabel { Font = _toolbarFont };
+        _mainToolStrip.Items.Add(_infoLabel);
+        UpdateInfoLabel();
+
+        // Right-aligned items are laid out from the right edge inwards, so add them in reverse
+        for (int i = commands.Count - 1; i >= 0; i--)
+        {
+            commands[i].Alignment = WF.ToolStripItemAlignment.Right;
+            _mainToolStrip.Items.Add(commands[i]);
+        }
     }
 
     protected override void RecreateToolbarsAndMenus()
@@ -151,19 +248,27 @@ public class WinFormsDesktopForm : DesktopForm
         _mainToolStrip.ShowItemToolTips = false;
         _mainToolStrip.TabStop = true;
         _mainToolStrip.GripStyle = WF.ToolStripGripStyle.Hidden;
-        _mainToolStrip.Padding = new WF.Padding(6, 2, 6, 2);
         var back = _colorScheme.BackgroundColor.ToSD();
-        var hover = _colorScheme.HighlightBackgroundColor.ToSD();
-        var pressed = _colorScheme.HighlightBorderColor.ToSD();
-        _mainToolStrip.Renderer = new PapelToolStripRenderer(back, _colorScheme.SeparatorColor.ToSD(), hover,
-            Color.FromArgb(90, pressed));
+        var renderer = new BlancoToolStripRenderer(back, _colorScheme.ForegroundColor.ToSD());
+        _mainToolStrip.Renderer = renderer;
+        _mainToolStrip.Font = _toolbarFont;
         _mainToolStrip.BackColor = back;
+        _mainToolStrip.CanOverflow = true;
+        // Fill the row so right-aligned commands sit at the window edge
+        _mainToolStrip.Stretch = true;
+        _container.TopToolStripPanel.Renderer = renderer;
+        _container.ContentPanel.Renderer = renderer;
         foreach (var panel in _container.Controls.OfType<WF.ToolStripPanel>())
         {
             panel.BackColor = back;
+            panel.Renderer = renderer;
         }
-        EtoPlatform.Current.AttachDpiDependency(this,
-            scale => _mainToolStrip.ImageScalingSize = new Size((int) (32 * scale), (int) (32 * scale)));
+        EtoPlatform.Current.AttachDpiDependency(this, scale =>
+        {
+            int h = (int) Math.Round(28 * scale);
+            int v = (int) Math.Round(10 * scale);
+            _mainToolStrip.Padding = new WF.Padding(h, v, h, v);
+        });
 
         _profilesToolStrip.ShowItemToolTips = false;
         _profilesToolStrip.TabStop = true;
@@ -247,7 +352,7 @@ public class WinFormsDesktopForm : DesktopForm
             FixedPanel = WF.FixedPanel.Panel2,
             SplitterWidth = 5,
             Panel2Collapsed = true,
-            BackColor = _colorScheme.SeparatorColor.ToSD()
+            BackColor = _colorScheme.BackgroundColor.ToSD()
         };
         _consoleSplit.Panel1.BackColor = _colorScheme.BackgroundColor.ToSD();
         _consoleSplit.Panel1.Controls.Add(wfContent);
@@ -257,8 +362,6 @@ public class WinFormsDesktopForm : DesktopForm
             PapelSettings.Current.ConsoleHeight = _consoleSplit.Height - _consoleSplit.SplitterDistance;
         };
         _container.ContentPanel.Controls.Add(_consoleSplit);
-
-        DrawContentBorders(wfContent);
     }
 
     protected override void OnShown(EventArgs e)
@@ -287,6 +390,7 @@ public class WinFormsDesktopForm : DesktopForm
             if (_consoleView == null)
             {
                 _consoleView = new PapelConsoleView(_papel.Shell, _papel.Tools.ExportToVariable,
+                    _colorScheme.BackgroundColor.ToSD(), _colorScheme.ForegroundColor.ToSD(),
                     () => SetConsoleVisible(false, false))
                 {
                     Dock = WF.DockStyle.Fill
@@ -311,17 +415,10 @@ public class WinFormsDesktopForm : DesktopForm
         }
     }
 
-    private void DrawContentBorders(WF.Control content)
-    {
-        // A single hairline between the toolbar and the page list
-        var pen = new Pen(_colorScheme.SeparatorColor.ToSD());
-        content.Paint += (_, args) => args.Graphics.DrawLine(pen, 0, 0, content.Width, 0);
-    }
-
     protected override void SetThumbnailSpacing(int thumbnailSize, float scale)
     {
-        const int MIN_PADDING = 6;
-        const int MAX_PADDING = 66;
+        const int MIN_PADDING = 24;
+        const int MAX_PADDING = 104;
         // Linearly scale the padding with the thumbnail size
         int padding = MIN_PADDING + (MAX_PADDING - MIN_PADDING) * (thumbnailSize - ThumbnailSizes.MIN_SIZE) /
             (ThumbnailSizes.MAX_SIZE - ThumbnailSizes.MIN_SIZE);
@@ -336,7 +433,7 @@ public class WinFormsDesktopForm : DesktopForm
     {
         var item = new WF.ToolStripButton
         {
-            TextImageRelation = WF.TextImageRelation.ImageAboveText
+            DisplayStyle = WF.ToolStripItemDisplayStyle.Text
         };
         ApplyCommand(item, command);
         _mainToolStrip.Items.Add(item);
@@ -347,9 +444,9 @@ public class WinFormsDesktopForm : DesktopForm
     {
         var item = new WF.ToolStripSplitButton
         {
-            TextImageRelation = WF.TextImageRelation.ImageAboveText
+            DisplayStyle = WF.ToolStripItemDisplayStyle.Text
         };
-        EtoPlatform.Current.AttachDpiDependency(this, scale => item.DropDownButtonWidth = (int) (scale * 15));
+        EtoPlatform.Current.AttachDpiDependency(this, scale => item.DropDownButtonWidth = (int) (scale * 12));
         ApplyCommand(item, command);
         _mainToolStrip.Items.Add(item);
         menu.Handle(subItems => SetUpMenu(item, subItems));
@@ -359,6 +456,13 @@ public class WinFormsDesktopForm : DesktopForm
     private void SetUpMenu(WF.ToolStripDropDownItem item, List<MenuProvider.Item> subItems)
     {
         item.DropDown.SuspendLayout();
+        item.DropDown.Font = _menuFont;
+        item.DropDown.Renderer = _mainToolStrip.Renderer;
+        item.DropDown.Padding = new WF.Padding(0, 6, 0, 6);
+        if (item.DropDown is WF.ToolStripDropDownMenu dropDownMenu)
+        {
+            dropDownMenu.ShowImageMargin = false;
+        }
         item.DropDownItems.Clear();
         foreach (var subItem in subItems)
         {
@@ -370,11 +474,16 @@ public class WinFormsDesktopForm : DesktopForm
                 case MenuProvider.CommandItem commandSubItem:
                     item.DropDownItems.Add(ApplyCommand(new WF.ToolStripMenuItem
                     {
-                        ImageScaling = WF.ToolStripItemImageScaling.None
+                        DisplayStyle = WF.ToolStripItemDisplayStyle.Text,
+                        Padding = new WF.Padding(0, 3, 0, 3)
                     }, commandSubItem.Command));
                     break;
                 case MenuProvider.SubMenuItem subMenuSubItem:
-                    var subMenu = new WF.ToolStripMenuItem();
+                    var subMenu = new WF.ToolStripMenuItem
+                    {
+                        DisplayStyle = WF.ToolStripItemDisplayStyle.Text,
+                        Padding = new WF.Padding(0, 3, 0, 3)
+                    };
                     ApplyCommand(subMenu, subMenuSubItem.Command);
                     // TODO: If submenus are dynamic this will memory leak or something
                     subMenuSubItem.MenuProvider.Handle(subSubItems => SetUpMenu(subMenu, subSubItems));
@@ -390,7 +499,7 @@ public class WinFormsDesktopForm : DesktopForm
     {
         var item = new WF.ToolStripDropDownButton
         {
-            TextImageRelation = WF.TextImageRelation.ImageAboveText,
+            DisplayStyle = WF.ToolStripItemDisplayStyle.Text,
             ShowDropDownArrow = false
         };
         ApplyCommand(item, command);
@@ -400,30 +509,15 @@ public class WinFormsDesktopForm : DesktopForm
 
     protected override void CreateToolbarStackedButtons(Command command1, Command command2)
     {
-        var item = new ToolStripDoubleButton
-        {
-            FirstText = command1.ToolBarText,
-            SecondText = command2.ToolBarText
-        };
-        item.AccessibleName = string.Join(" ", command1.ToolBarText, command2.ToolBarText);
-        EtoPlatform.Current.AttachDpiDependency(this, scale =>
-        {
-            item.FirstImage = ((ActionCommand) command1).GetIconImage(IconScenario.SmallToolbar, scale).ToSD();
-            item.SecondImage = ((ActionCommand) command2).GetIconImage(IconScenario.SmallToolbar, scale).ToSD();
-        });
-        command1.EnabledChanged += (_, _) => item.Enabled = command1.Enabled;
-        item.FirstClick += (_, _) => command1.Execute();
-        item.SecondClick += (_, _) => command2.Execute();
-        _mainToolStrip.Items.Add(item);
+        // Blanco: two plain words instead of a stacked icon pair
+        CreateToolbarButton(command1);
+        CreateToolbarButton(command2);
     }
 
     private WF.ToolStripItem ApplyCommand(WF.ToolStripItem item, Command command)
     {
+        // Blanco: text only, no icons anywhere
         void SetItemText() => item.Text = item is WF.ToolStripMenuItem ? command.MenuText : command.ToolBarText;
-        EtoPlatform.Current.AttachDpiDependency(this,
-            scale => item.Image = ((ActionCommand) command).GetIconImage(
-                    item is WF.ToolStripMenuItem ? IconScenario.Menu : IconScenario.Toolbar, scale)
-                .ToSD());
         SetItemText();
         if (command is ActionCommand actionCommand)
         {
@@ -453,7 +547,8 @@ public class WinFormsDesktopForm : DesktopForm
 
     protected override void CreateToolbarSeparator()
     {
-        _mainToolStrip.Items.Add(new WF.ToolStripSeparator());
+        // Rendered as blank space between groups
+        _mainToolStrip.Items.Add(new WF.ToolStripSeparator { Margin = new WF.Padding(6, 0, 6, 0) });
     }
 
     public override void ShowToolbarMenu(DesktopToolbarMenuType menuType)

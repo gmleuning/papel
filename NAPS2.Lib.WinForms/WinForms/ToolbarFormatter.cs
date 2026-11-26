@@ -10,11 +10,13 @@ public class ToolbarFormatter
 {
     private const int FORM_PIXEL_BUFFER = 30;
     private readonly StringWrapper _stringWrapper;
+    private readonly bool _wrapText;
     private readonly HashSet<char> _charsUsedForAltHotkeys = [];
 
-    public ToolbarFormatter(StringWrapper stringWrapper)
+    public ToolbarFormatter(StringWrapper stringWrapper, bool wrapText = true)
     {
         _stringWrapper = stringWrapper;
+        _wrapText = wrapText;
     }
 
     public void RelayoutToolbar(ToolStrip tStrip, float scaleFactor)
@@ -24,7 +26,12 @@ public class ToolbarFormatter
         // Resize and wrap text as necessary
         foreach (var btn in tStrip.Items.OfType<ToolStripItem>())
         {
-            btn.Text = _stringWrapper.Wrap(btn.Text ?? "", (int) (80 * scaleFactor), btn.Font);
+            // Labels aren't clickable, so they get no hotkey
+            if (btn is ToolStripLabel) continue;
+            if (_wrapText)
+            {
+                btn.Text = _stringWrapper.Wrap(btn.Text ?? "", (int) (80 * scaleFactor), btn.Font);
+            }
             if (!btn.Text.Contains("&"))
             {
                 var charToUse = btn.Text.Where(char.IsLetter)
@@ -74,7 +81,8 @@ public class ToolbarFormatter
                 }
                 else
                 {
-                    btn.Margin = new Padding(s5, s1, s5, s2);
+                    // Room after the drop-down arrow so it doesn't crowd the next item
+                    btn.Margin = new Padding(s5, s1, s10, s2);
                 }
             }
             else if (btn is ToolStripDoubleButton)

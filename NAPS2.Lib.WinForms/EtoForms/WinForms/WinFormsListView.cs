@@ -11,9 +11,7 @@ namespace NAPS2.EtoForms.WinForms;
 
 public class WinFormsListView<T> : IListView<T> where T : notnull
 {
-    private static readonly Pen BasicSelectionPen = new(Color.FromArgb(0x60, 0xa0, 0xe8), 3);
     private const int PageNumberTextPadding = 6;
-    private const int PageNumberSelectionPadding = 3;
     private static readonly StringFormat PageNumberLabelFormat = new()
         { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter };
 
@@ -26,10 +24,12 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
     private ContextMenu? _contextMenu;
     private float _dpiScale = 1f;
     private Eto.Drawing.Size _imageSize = new(48, 48);
+    // Blanco: a hairline around each page, a 1px foreground outline when selected, no fills
     private Pen? _defaultPen;
+    private Pen? _selectedPen;
     private SolidBrush? _labelBrush;
-    private SolidBrush? _pageNumberOutlineBrush;
-    private SolidBrush? _pageNumberSelectionBrush;
+    private SolidBrush? _mutedLabelBrush;
+    private Font? _labelFont;
 
     public WinFormsListView(ListViewBehavior<T> behavior)
     {
@@ -102,18 +102,22 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
     {
         DisposeColors();
         var colorScheme = _behavior.ColorScheme;
-        _defaultPen = new Pen(colorScheme.ForegroundColor.ToSD(), 1);
-        _labelBrush = new SolidBrush(colorScheme.ForegroundColor.ToSD());
-        _pageNumberOutlineBrush = new SolidBrush(colorScheme.HighlightBorderColor.ToSD());
-        _pageNumberSelectionBrush = new SolidBrush(colorScheme.HighlightBackgroundColor.ToSD());
+        var back = colorScheme.BackgroundColor.ToSD();
+        var fore = colorScheme.ForegroundColor.ToSD();
+        _defaultPen = new Pen(Blanco.Mix(back, fore, 0.14), 1);
+        _selectedPen = new Pen(fore, 1);
+        _labelBrush = new SolidBrush(fore);
+        _mutedLabelBrush = new SolidBrush(Blanco.Muted(back, fore));
+        _labelFont = Blanco.Font(9f);
     }
 
     private void DisposeColors()
     {
         _defaultPen?.Dispose();
+        _selectedPen?.Dispose();
         _labelBrush?.Dispose();
-        _pageNumberOutlineBrush?.Dispose();
-        _pageNumberSelectionBrush?.Dispose();
+        _mutedLabelBrush?.Dispose();
+        _labelFont?.Dispose();
     }
 
     private bool UseCustomRendering => !_behavior.ShowLabels && !_behavior.Checkboxes;
@@ -126,13 +130,10 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
         if (_behavior.ShowPageNumbers)
         {
             int tp = (int) Math.Round(PageNumberTextPadding * _dpiScale);
-            int sp = (int) Math.Round(PageNumberSelectionPadding * _dpiScale);
 
-            // When page numbers are shown, we use a completely different drawing path, as we need to offset the image
-            // to have room for the page numbers, and the selection rectangle has a completely different style to
-            // encompass the page numbers too.
-            string label = $"{e.ItemIndex + 1} / {_view.Items.Count}";
-            SizeF textSize = TextRenderer.MeasureText(label, _view.Font);
+            // Page numbers sit below the image, so the image is offset to make room for them
+            string label = (e.ItemIndex + 1).ToString();
+            SizeF textSize = e.Graphics.MeasureString(label, _labelFont!);
             int textOffset = (int) (textSize.Height + tp);
 
             float scaleHeight = (float) (imageSizeH - textOffset) / image.Height;
@@ -145,43 +146,19 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
             var x = e.Bounds.Left + (e.Bounds.Width - width) / 2;
             var y = e.Bounds.Top + (e.Bounds.Height - height - textOffset) / 2;
 
-            // Draw selection rectangle/background
-            if (e.Item.Selected)
-            {
-                Size intTextSize = Size.Ceiling(textSize);
-
-                int selectionWidth = Math.Max(width, intTextSize.Width);
-                int selectionHeight = height + tp + intTextSize.Height;
-
-                var selectionX = e.Bounds.Left + (e.Bounds.Width - width) / 2;
-
-                var selectionRect = new Rectangle(selectionX, y, selectionWidth, selectionHeight);
-                selectionRect.Inflate(sp, sp);
-
-                var outlineRect = selectionRect;
-                outlineRect.Inflate(1, 1);
-                e.Graphics.FillRectangle(_pageNumberOutlineBrush!, outlineRect);
-
-                e.Graphics.FillRectangle(_pageNumberSelectionBrush!, selectionRect);
-            }
-
-            // Draw image
             e.Graphics.DrawImage(image, new Rectangle(x, y, width, height));
+            e.Graphics.DrawRectangle(e.Item.Selected ? _selectedPen! : _defaultPen!, x - 1, y - 1, width + 1,
+                height + 1);
 
-            // Draw the text below the image
+            // The number below the image, darker when selected
             float x1 = x + width / 2f;
             float y1 = y + height + tp;
             RectangleF labelRect = new(x1, y1, 0, textSize.Height);
             float maxLabelWidth = Math.Min(textSize.Width, e.Bounds.Width - 2 * tp);
             labelRect.Inflate(maxLabelWidth / 2, 0);
             labelRect.Width += 2;
-            e.Graphics.DrawString(label, _view.Font, _labelBrush!, labelRect, PageNumberLabelFormat);
-
-            // Draw unselected border
-            if (!e.Item.Selected)
-            {
-                e.Graphics.DrawRectangle(_defaultPen!, x - 1, y - 1, width + 1, height + 1);
-            }
+            e.Graphics.DrawString(label, _labelFont!, e.Item.Selected ? _labelBrush! : _mutedLabelBrush!, labelRect,
+                PageNumberLabelFormat);
         }
         else
         {
@@ -200,18 +177,9 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
             var x = e.Bounds.Left + (e.Bounds.Width - width) / 2;
             var y = e.Bounds.Top + (e.Bounds.Height - height) / 2;
 
-            // Draw image
             e.Graphics.DrawImage(image, new Rectangle(x, y, width, height));
-
-            // Draw border
-            if (e.Item.Selected)
-            {
-                e.Graphics.DrawRectangle(BasicSelectionPen, x - 2, y - 2, width + 3, height + 3);
-            }
-            else
-            {
-                e.Graphics.DrawRectangle(_defaultPen!, x, y, width, height);
-            }
+            e.Graphics.DrawRectangle(e.Item.Selected ? _selectedPen! : _defaultPen!, x - 1, y - 1, width + 1,
+                height + 1);
         }
     }
 
