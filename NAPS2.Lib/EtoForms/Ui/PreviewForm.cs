@@ -79,6 +79,12 @@ public class PreviewForm : EtoDialogBase
             Text = UiStrings.Delete,
             IconName = "cross"
         };
+        GoToPageCommand = new ActionCommand(PromptGoToPage)
+        {
+            Text = "Go to page..."
+        };
+        _pageNumberButton.Click += (_, _) => PromptGoToPage();
+        _pageNumberButton.ToolTip = "Go to page (Ctrl+G)";
 
         _previewKsm = new KeyboardShortcutManager();
         EtoPlatform.Current.HandleKeyDown(this,
@@ -156,6 +162,7 @@ public class PreviewForm : EtoDialogBase
 
     protected internal DesktopCommands Commands => _commands ?? throw new InvalidOperationException();
     protected ActionCommand DeleteCurrentImageCommand { get; }
+    protected ActionCommand GoToPageCommand { get; }
     protected ActionCommand GoToPrevCommand { get; }
     protected ActionCommand GoToNextCommand { get; }
     protected ActionCommand ZoomInCommand { get; }
@@ -222,7 +229,7 @@ public class PreviewForm : EtoDialogBase
         {
             Items =
             {
-                // TODO: Either embed an editable textbox, or make this button pop up a window or widget to enter a page number
+                // Clicking the page number asks for a page to jump to
                 _pageNumberButton,
                 MakeToolButton(GoToPrevCommand),
                 MakeToolButton(GoToNextCommand),
@@ -252,6 +259,7 @@ public class PreviewForm : EtoDialogBase
                 MakeEditToolButton<SharpenEditor>(Commands.Sharpen),
                 MakeToolButton(Commands.DocumentCorrection),
                 MakeEditToolButton<CompressEditor>(Commands.Compress),
+                MakeEditToolButton<DrawEditor>(Commands.Draw),
                 new SeparatorToolItem(),
                 MakeEditToolButton<SplitEditor>(Commands.Split),
                 MakeEditToolButton<CombineEditor>(Commands.Combine),
@@ -349,6 +357,18 @@ public class PreviewForm : EtoDialogBase
         _pageNumberButton.Text = string.Format(UiStrings.XOfY, ImageIndex + 1, ImageList.Images.Count);
     }
 
+    private void PromptGoToPage()
+    {
+        int count = ImageList.Images.Count;
+        if (count == 0) return;
+        var form = new GoToPageForm(Config, ImageIndex + 1, count);
+        form.ShowModal();
+        if (form.Result is { } page)
+        {
+            _ = GoTo(Math.Clamp(page, 1, count) - 1);
+        }
+    }
+
     private async Task UpdateImage()
     {
         using var imageToRender = CurrentImage.GetClonedImage();
@@ -440,6 +460,10 @@ public class PreviewForm : EtoDialogBase
         _previewKsm.Assign("PageDown", () => _ = GoTo(ImageIndex + 1));
         _previewKsm.Assign("Right", () => _ = GoTo(ImageIndex + 1));
         _previewKsm.Assign("Down", () => _ = GoTo(ImageIndex + 1));
+
+        _previewKsm.Assign("Mod+G", GoToPageCommand);
+        _previewKsm.Assign("Home", () => _ = GoTo(0));
+        _previewKsm.Assign("End", () => _ = GoTo(ImageList.Images.Count - 1));
 
         _previewKsm.Assign("PageUp", () => _ = GoTo(ImageIndex - 1));
         _previewKsm.Assign("Left", () => _ = GoTo(ImageIndex - 1));
