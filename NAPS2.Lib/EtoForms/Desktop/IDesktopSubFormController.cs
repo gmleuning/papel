@@ -12,6 +12,7 @@ public interface IDesktopSubFormController
     void ShowBlackWhiteForm();
     void ShowAdaptiveThresholdForm();
     void ShowMarginWhitenForm();
+    void ShowDrawForm();
     void ShowSharpenForm();
     void ShowCompressForm();
     void ShowSplitForm();

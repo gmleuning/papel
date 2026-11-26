@@ -432,6 +432,11 @@ public class DesktopCommands : IDisposable
             Text = "Whiten margins...",
             IconName = "transform_crop"
         };
+        Draw = new ActionCommand(desktopSubFormController.ShowDrawForm)
+        {
+            Text = "Draw...",
+            IconName = "pencil"
+        };
         SplitSpreads = new ActionCommand(() => _ = papel.SpreadSplitter.SplitSelected())
         {
             Text = "Split two-page spreads",
@@ -624,6 +629,7 @@ public class DesktopCommands : IDisposable
     public ActionCommand PageMenu { get; set; }
     public ActionCommand CleanBlackWhite { get; set; }
     public ActionCommand WhitenMargins { get; set; }
+    public ActionCommand Draw { get; set; }
     public ActionCommand SplitSpreads { get; set; }
     public ActionCommand BookInfo { get; set; }
     public ActionCommand SaveMenu { get; set; }
