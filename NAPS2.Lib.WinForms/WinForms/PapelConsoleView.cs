@@ -11,12 +11,16 @@ namespace NAPS2.WinForms;
 /// </summary>
 public class PapelConsoleView : UserControl
 {
-    private static readonly Color Back = Color.FromArgb(0x1e, 0x1e, 0x1e);
-    private static readonly Color Fore = Color.FromArgb(0xd4, 0xd4, 0xd4);
-    private static readonly Color ErrorColor = Color.FromArgb(0xf4, 0x87, 0x71);
-    private static readonly Color CommandColor = Color.FromArgb(0xdc, 0xdc, 0xaa);
-    private static readonly Color InfoColor = Color.FromArgb(0x80, 0x80, 0x80);
-    private static readonly Color HeaderBack = Color.FromArgb(0x2d, 0x2d, 0x2d);
+    private readonly Color Back;
+    private readonly Color Fore;
+    private readonly Color Strong;
+    private readonly Color Muted;
+    private readonly Color Hairline;
+    private readonly Color ErrorColor;
+    private readonly Color CommandColor;
+    private readonly Color InfoColor;
+    private readonly Color HeaderBack;
+    private readonly Font _buttonFont = Blanco.Font(9.75f);
 
     private readonly PowerShellSession _shell;
     private readonly RichTextBox _output;
@@ -27,10 +31,27 @@ public class PapelConsoleView : UserControl
     private readonly List<string> _history = [];
     private int _historyIndex;
 
-    public PapelConsoleView(PowerShellSession shell, Func<Task> pagesToVariable, Action hide)
+    public PapelConsoleView(PowerShellSession shell, Func<Task> pagesToVariable, Color back, Color fore, Action hide)
     {
         _shell = shell;
+        // Blanco: same plain background as the page list, one hairline on top, text-only controls
+        Back = back;
+        HeaderBack = back;
+        Strong = fore;
+        Fore = Blanco.Mix(back, fore, 0.82);
+        Muted = Blanco.Muted(back, fore);
+        Hairline = Blanco.Hairline(back, fore);
+        CommandColor = fore;
+        InfoColor = Muted;
+        bool dark = back.GetBrightness() < 0.5f;
+        ErrorColor = dark ? Color.FromArgb(0xf4, 0x87, 0x71) : Color.FromArgb(0xb3, 0x26, 0x1e);
         BackColor = Back;
+        Padding = new Padding(24, 1, 24, 0);
+        Paint += (_, e) =>
+        {
+            using var pen = new Pen(Hairline);
+            e.Graphics.DrawLine(pen, 0, 0, Width, 0);
+        };
         var mono = new Font("Cascadia Mono", 9.75f);
         if (mono.Name != "Cascadia Mono") mono = new Font("Consolas", 9.75f);
 
@@ -49,9 +70,9 @@ public class PapelConsoleView : UserControl
 
         var prompt = new Label
         {
-            Text = "PS>",
+            Text = "›",
             AutoSize = true,
-            ForeColor = CommandColor,
+            ForeColor = Muted,
             BackColor = Back,
             Font = mono,
             Dock = DockStyle.Left,
@@ -66,23 +87,24 @@ public class PapelConsoleView : UserControl
             Font = mono
         };
         _input.KeyDown += InputKeyDown;
-        var inputPanel = new Panel { Dock = DockStyle.Bottom, Height = 26, BackColor = Back, Padding = new Padding(0, 5, 4, 0) };
+        var inputPanel = new Panel { Dock = DockStyle.Bottom, Height = 34, BackColor = Back, Padding = new Padding(0, 9, 4, 0) };
         inputPanel.Controls.Add(_input);
         inputPanel.Controls.Add(prompt);
 
         _status = new Label
         {
             AutoSize = true,
-            ForeColor = Fore,
+            ForeColor = Muted,
+            Font = _buttonFont,
             BackColor = HeaderBack,
             Dock = DockStyle.Left,
-            Padding = new Padding(6, 5, 12, 0),
+            Padding = new Padding(0, 6, 12, 0),
             Text = "PowerShell"
         };
         var header = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 26,
+            Height = 30,
             BackColor = HeaderBack,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
@@ -96,7 +118,7 @@ public class PapelConsoleView : UserControl
         }));
         header.Controls.Add(MakeButton("Restart", () => _shell.Restart()));
         header.Controls.Add(MakeButton("Pages → $pdf", () => _ = pagesToVariable()));
-        var headerHost = new Panel { Dock = DockStyle.Top, Height = 26, BackColor = HeaderBack };
+        var headerHost = new Panel { Dock = DockStyle.Top, Height = 30, BackColor = HeaderBack };
         headerHost.Controls.Add(header);
         headerHost.Controls.Add(_status);
         header.Dock = DockStyle.Fill;
@@ -118,20 +140,27 @@ public class PapelConsoleView : UserControl
 
     private Button MakeButton(string text, Action onClick)
     {
+        // Clickable text: no border, no fill on hover or press, the text just darkens
         var button = new Button
         {
             Text = text,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             FlatStyle = FlatStyle.Flat,
-            ForeColor = Fore,
+            Font = _buttonFont,
+            ForeColor = Muted,
             BackColor = HeaderBack,
-            Margin = new Padding(2, 0, 2, 0),
-            Padding = new Padding(4, 0, 4, 0),
-            TabStop = false
+            Cursor = Cursors.Hand,
+            Margin = new Padding(6, 0, 6, 0),
+            Padding = new Padding(0),
+            TabStop = false,
+            UseMnemonic = false
         };
         button.FlatAppearance.BorderSize = 0;
-        button.FlatAppearance.MouseOverBackColor = Color.FromArgb(0x3e, 0x3e, 0x42);
+        button.FlatAppearance.MouseOverBackColor = HeaderBack;
+        button.FlatAppearance.MouseDownBackColor = HeaderBack;
+        button.MouseEnter += (_, _) => button.ForeColor = Strong;
+        button.MouseLeave += (_, _) => button.ForeColor = Muted;
         button.Click += (_, _) => onClick();
         return button;
     }
@@ -214,60 +243,5 @@ public class PapelConsoleView : UserControl
             _flushTimer.Dispose();
         }
         base.Dispose(disposing);
-    }
-}
-
-/// <summary>
-/// A flat toolbar look: no gradients or borders, a soft highlight on hover, following the light/dark colour scheme.
-/// </summary>
-public class PapelToolStripRenderer : ToolStripProfessionalRenderer
-{
-    public PapelToolStripRenderer(Color back, Color separator, Color hover, Color pressed)
-        : base(new FlatColors(back, separator, hover, pressed))
-    {
-        RoundedEdges = false;
-    }
-
-    protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
-    {
-        // No border
-    }
-
-    private class FlatColors(Color back, Color separator, Color hover, Color pressed) : ProfessionalColorTable
-    {
-        public override Color ToolStripGradientBegin => back;
-        public override Color ToolStripGradientMiddle => back;
-        public override Color ToolStripGradientEnd => back;
-        public override Color ToolStripContentPanelGradientBegin => back;
-        public override Color ToolStripContentPanelGradientEnd => back;
-        public override Color ToolStripPanelGradientBegin => back;
-        public override Color ToolStripPanelGradientEnd => back;
-        public override Color ToolStripBorder => back;
-        public override Color GripDark => back;
-        public override Color GripLight => back;
-        public override Color SeparatorDark => separator;
-        public override Color SeparatorLight => back;
-        public override Color ButtonSelectedHighlight => hover;
-        public override Color ButtonSelectedGradientBegin => hover;
-        public override Color ButtonSelectedGradientMiddle => hover;
-        public override Color ButtonSelectedGradientEnd => hover;
-        public override Color ButtonSelectedBorder => hover;
-        public override Color ButtonPressedGradientBegin => pressed;
-        public override Color ButtonPressedGradientMiddle => pressed;
-        public override Color ButtonPressedGradientEnd => pressed;
-        public override Color ButtonPressedBorder => pressed;
-        public override Color ButtonCheckedGradientBegin => pressed;
-        public override Color ButtonCheckedGradientMiddle => pressed;
-        public override Color ButtonCheckedGradientEnd => pressed;
-        public override Color MenuItemSelected => hover;
-        public override Color MenuItemSelectedGradientBegin => hover;
-        public override Color MenuItemSelectedGradientEnd => hover;
-        public override Color MenuItemPressedGradientBegin => pressed;
-        public override Color MenuItemPressedGradientMiddle => pressed;
-        public override Color MenuItemPressedGradientEnd => pressed;
-        public override Color MenuItemBorder => hover;
-        public override Color OverflowButtonGradientBegin => back;
-        public override Color OverflowButtonGradientMiddle => back;
-        public override Color OverflowButtonGradientEnd => back;
     }
 }
