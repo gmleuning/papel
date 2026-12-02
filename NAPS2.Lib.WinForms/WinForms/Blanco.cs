@@ -156,6 +156,7 @@ public static class Blanco
 
     private static void Capitalize(Control c)
     {
+        Skin(c);
         if (c.Tag is string tag && tag == NO_CAPS_TAG) return;
         bool caption = c is Label or ButtonBase or GroupBox or TabPage;
         if (caption) KeepCaps(c);
@@ -168,6 +169,99 @@ public static class Blanco
             {
                 c.ControlAdded += (_, e) => { if (e.Control != null) Capitalize(e.Control); };
             }
+        }
+    }
+
+    /// <summary>
+    /// The Blanco skin for stock controls (NAPS2's dialogs and editors): white ground, ink type, square 1px ink
+    /// frames, buttons that turn ink when pointed at. Papel's own painted controls are left alone.
+    /// </summary>
+    public static void Skin(Control c)
+    {
+        var ns = c.GetType().Namespace ?? "";
+        if (ns.StartsWith("NAPS2", StringComparison.Ordinal)) return;
+        if (IsHooked(c, "skin")) return;
+        if (c.BackColor == SystemColors.Control || c.BackColor == SystemColors.Window ||
+            c.BackColor == SystemColors.ButtonFace)
+        {
+            c.BackColor = c is TextBoxBase or ComboBox or NumericUpDown or ListBox ? BoxWhite : PageWhite;
+        }
+        if (c.ForeColor == SystemColors.ControlText || c.ForeColor == SystemColors.WindowText)
+        {
+            c.ForeColor = Ink;
+        }
+        switch (c)
+        {
+            case Button button:
+                button.FlatStyle = FlatStyle.Flat;
+                button.FlatAppearance.BorderColor = Ink;
+                button.FlatAppearance.BorderSize = 1;
+                button.FlatAppearance.MouseOverBackColor = Ink;
+                button.FlatAppearance.MouseDownBackColor = Timber;
+                button.BackColor = BoxWhite;
+                button.UseVisualStyleBackColor = false;
+                button.MouseEnter += (_, _) => button.ForeColor = Color.White;
+                button.MouseLeave += (_, _) => button.ForeColor = Ink;
+                button.EnabledChanged += (_, _) => button.FlatAppearance.BorderColor = button.Enabled ? Ink : Sand;
+                break;
+            case CheckBox check:
+                check.FlatStyle = FlatStyle.Flat;
+                check.FlatAppearance.BorderColor = Ink;
+                check.FlatAppearance.CheckedBackColor = BoxWhite;
+                break;
+            case RadioButton radio:
+                radio.FlatStyle = FlatStyle.Flat;
+                radio.FlatAppearance.BorderColor = Ink;
+                break;
+            case TextBoxBase text:
+                if (text is TextBox tb) tb.BorderStyle = BorderStyle.FixedSingle;
+                break;
+            case ComboBox combo:
+                combo.FlatStyle = FlatStyle.Flat;
+                break;
+            case NumericUpDown number:
+                number.BorderStyle = BorderStyle.FixedSingle;
+                break;
+            case GroupBox group:
+                group.FlatStyle = FlatStyle.Flat;
+                break;
+            case LinkLabel link:
+                link.LinkColor = Seal;
+                link.ActiveLinkColor = Ink;
+                link.VisitedLinkColor = Seal;
+                break;
+            case ListBox list:
+                list.BorderStyle = BorderStyle.FixedSingle;
+                break;
+            case ToolStrip strip when strip.Renderer is not BlancoToolStripRenderer:
+                strip.Renderer = new BlancoToolStripRenderer(PageWhite, Ink);
+                strip.BackColor = PageWhite;
+                break;
+            case Form form:
+                form.BackColor = PageWhite;
+                if (form.IsHandleCreated) TintCaption(form.Handle);
+                form.HandleCreated += (_, _) => TintCaption(form.Handle);
+                break;
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+    /// <summary>A white title bar with ink lettering and an ink frame (Windows 11).</summary>
+    public static void TintCaption(IntPtr handle)
+    {
+        try
+        {
+            int white = 0x00FFFFFF;
+            int ink = Ink.R | Ink.G << 8 | Ink.B << 16;
+            DwmSetWindowAttribute(handle, 35, ref white, 4); // caption colour
+            DwmSetWindowAttribute(handle, 36, ref ink, 4); // caption text
+            DwmSetWindowAttribute(handle, 34, ref ink, 4); // border
+        }
+        catch (Exception)
+        {
+            // Older Windows: keep the system frame
         }
     }
 

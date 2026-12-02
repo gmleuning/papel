@@ -29,7 +29,7 @@ public class PreviewForm : EtoDialogBase
     public PreviewForm(Naps2Config config, DesktopCommands desktopCommands, UiImageList imageList,
         IIconProvider iconProvider, ColorScheme colorScheme, EditWithController editWithController) : base(config)
     {
-        Title = UiStrings.PreviewFormTitle;
+        Title = "PAPEL · PAGE";
         Icon = EtoPlatform.Current.IsGtk ? new Icon(1f, Icons.scanner_128.ToEtoImage()) : Icons.favicon.ToEtoIcon();
         Maximizable = true;
 
@@ -146,6 +146,14 @@ public class PreviewForm : EtoDialogBase
     private void ImageViewerZoomChanged(object? sender, ZoomChangedEventArgs e)
     {
         _zoomPercentButton.Text = e.Zoom.ToString("P0");
+        ZoomText = e.Zoom.ToString("P0");
+        OnZoomTextChanged();
+    }
+
+    protected string ZoomText { get; private set; } = "";
+
+    protected virtual void OnZoomTextChanged()
+    {
     }
 
     protected override void BuildLayout()
@@ -155,10 +163,14 @@ public class PreviewForm : EtoDialogBase
 
         LayoutController.RootPadding = 0;
         LayoutController.Content = L.Column(
+            TopStrip,
             ImageViewer.Scale(),
             L.Column(_editorPlaceholder).Padding(6).Visible(_editVis)
         ).Spacing(0);
     }
+
+    /// <summary>What sits over the page (the platform's box strip), if anything.</summary>
+    protected virtual LayoutElement TopStrip => C.None();
 
     protected internal DesktopCommands Commands => _commands ?? throw new InvalidOperationException();
     protected ActionCommand DeleteCurrentImageCommand { get; }
@@ -281,6 +293,60 @@ public class PreviewForm : EtoDialogBase
             ToolBar.Items.Remove(ToolBar.Items.Single(x => x.Command == Commands.SaveSelectedImages));
         }
     }
+
+    /// <summary>The command behind a viewer strip key (see the Papel action catalog), or null.</summary>
+    protected Command? ViewerCommand(string key) => key switch
+    {
+        "goto" => GoToPageCommand,
+        "prev" => GoToPrevCommand,
+        "next" => GoToNextCommand,
+        "fit" => ZoomWindowCommand,
+        "actual" => ZoomActualCommand,
+        "zoomOut" => ZoomOutCommand,
+        "zoomIn" => ZoomInCommand,
+        "rotLeft" => Commands.RotateLeft,
+        "rotRight" => Commands.RotateRight,
+        "flip" => Commands.Flip,
+        "deskew" => Commands.Deskew,
+        "customRotate" => Commands.CustomRotate,
+        "crop" => Commands.Crop,
+        "bright" => Commands.BrightCont,
+        "hue" => Commands.HueSat,
+        "bw" => Commands.BlackWhite,
+        "cleanBw" => Commands.CleanBlackWhite,
+        "margins" => Commands.WhitenMargins,
+        "sharpen" => Commands.Sharpen,
+        "correct" => Commands.DocumentCorrection,
+        "compress" => Commands.Compress,
+        "draw" => Commands.Draw,
+        "split" => Commands.Split,
+        "combine" => Commands.Combine,
+        "editWith" => Commands.EditWithPick,
+        "undo" => Commands.Undo,
+        "redo" => Commands.Redo,
+        "reset" => Commands.ResetImage,
+        "savePdf" => Commands.SaveSelectedPdf,
+        "saveImages" => Commands.SaveSelectedImages,
+        "delete" => DeleteCurrentImageCommand,
+        _ => null
+    };
+
+    /// <summary>Runs a viewer strip key.</summary>
+    protected void RunViewerKey(string key)
+    {
+        switch (key)
+        {
+            case "first": _ = GoTo(0); return;
+            case "last": _ = GoTo(ImageList.Images.Count - 1); return;
+        }
+        var command = ViewerCommand(key);
+        if (command is { Enabled: true }) command.Execute();
+    }
+
+    /// <summary>The editor open on the page, if any.</summary>
+    protected Type? ActiveEditorType => _editor?.GetType();
+
+    protected string PageNumberText => $"{ImageIndex + 1} / {ImageList.Images.Count}";
 
     private void UpdateEditWithAppButton(float scale)
     {

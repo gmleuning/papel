@@ -26,4 +26,5 @@ public interface IDesktopSubFormController
     void ShowAboutForm();
     void ShowSettingsForm();
     void ShowToolbarSettingsForm();
+    void ShowLegacySettings(string which);
 }

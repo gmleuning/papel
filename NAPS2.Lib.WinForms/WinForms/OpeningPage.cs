@@ -234,6 +234,50 @@ internal static class CadPath
                 case 'V': { float ny = Next(); path.AddLine(x, y, x, ny); y = ny; break; }
                 case 'h': { float nx = x + Next(); path.AddLine(x, y, nx, y); x = nx; break; }
                 case 'v': { float ny = y + Next(); path.AddLine(x, y, x, ny); y = ny; break; }
+                case 'm':
+                    x += Next(); y += Next(); startX = x; startY = y;
+                    path.StartFigure();
+                    cmd = 'l';
+                    break;
+                case 'l':
+                {
+                    float nx = x + Next(), ny = y + Next();
+                    path.AddLine(x, y, nx, ny);
+                    x = nx; y = ny;
+                    break;
+                }
+                case 'O':
+                {
+                    // Circle: cx cy r
+                    float cx = Next(), cy = Next(), r = Next();
+                    path.StartFigure();
+                    path.AddEllipse(cx - r, cy - r, 2 * r, 2 * r);
+                    path.StartFigure();
+                    break;
+                }
+                case 'Q':
+                {
+                    // Arc with an arrowhead at its end: cx cy r startDeg sweepDeg
+                    float cx = Next(), cy = Next(), r = Next(), start = Next(), sweep = Next();
+                    path.StartFigure();
+                    path.AddArc(cx - r, cy - r, 2 * r, 2 * r, start, sweep);
+                    double end = (start + sweep) * Math.PI / 180;
+                    float ex = cx + r * (float) Math.Cos(end), ey = cy + r * (float) Math.Sin(end);
+                    // Direction of travel at the end of the arc
+                    float sign = Math.Sign(sweep);
+                    float dx = -(float) Math.Sin(end) * sign, dy = (float) Math.Cos(end) * sign;
+                    const float len = 4f;
+                    const double spread = 0.6;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        double a = Math.Atan2(-dy, -dx) + side * spread;
+                        path.StartFigure();
+                        path.AddLine(ex, ey, ex + len * (float) Math.Cos(a), ey + len * (float) Math.Sin(a));
+                    }
+                    path.StartFigure();
+                    x = ex; y = ey;
+                    break;
+                }
                 case 'Z':
                 case 'z':
                     path.CloseFigure();

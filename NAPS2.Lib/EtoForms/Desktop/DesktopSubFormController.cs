@@ -103,13 +103,34 @@ public class DesktopSubFormController : IDesktopSubFormController
         }
     }
 
-    public void ShowPdfSettingsForm() => ShowSettingsForm<PdfSettingsPanel>();
+    /// <summary>Papel's single settings window, by section. Set by the platform desktop form.</summary>
+    public static Action<string?>? PapelSettings { get; set; }
 
-    public void ShowImageSettingsForm() => ShowSettingsForm<ImageSettingsPanel>();
+    public void ShowPdfSettingsForm() => ShowPapelOr("pdf", ShowSettingsForm<PdfSettingsPanel>);
+
+    public void ShowImageSettingsForm() => ShowPapelOr("images", ShowSettingsForm<ImageSettingsPanel>);
 
     public void ShowEmailSettingsForm() => ShowSettingsForm<EmailSettingsPanel>();
 
-    public void ShowSettingsForm() => ShowSettingsForm<GeneralSettingsPanel>();
+    public void ShowSettingsForm() => ShowPapelOr(null, ShowSettingsForm<GeneralSettingsPanel>);
+
+    private static void ShowPapelOr(string? section, Action fallback)
+    {
+        if (PapelSettings != null) PapelSettings(section);
+        else fallback();
+    }
+
+    /// <summary>The old settings panels, for what Papel's window doesn't cover (general, keys, e-mail).</summary>
+    public void ShowLegacySettings(string which)
+    {
+        switch (which)
+        {
+            case "keys": ShowSettingsForm<KeyboardShortcutsPanel>(); break;
+            case "email": ShowSettingsForm<EmailSettingsPanel>(); break;
+            case "about": ShowAboutForm(); break;
+            default: ShowSettingsForm<GeneralSettingsPanel>(); break;
+        }
+    }
 
     public void ShowToolbarSettingsForm() => ShowSettingsForm<ToolbarSettingsPanel>();
 

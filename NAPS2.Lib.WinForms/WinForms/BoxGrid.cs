@@ -13,6 +13,10 @@ public class BoxCell
     public bool Enabled { get; set; } = true;
     /// <summary>Lettering colour at rest (null = ink).</summary>
     public Color? Fore { get; set; }
+    /// <summary>Show the action's CAD icon (or its replacement image) instead of the text.</summary>
+    public bool ShowIcon { get; set; }
+    /// <summary>The icon to draw; defaults to <see cref="Key"/>.</summary>
+    public string? IconKey { get; set; }
     /// <summary>A font for this cell only (e.g. the font list shows each font in itself).</summary>
     public string? FontFamily { get; set; }
 }
@@ -154,6 +158,14 @@ public class BoxGrid : Control
             var fore = dark ? Color.White
                 : !cell.Enabled ? Blanco.Mix(Blanco.BoxWhite, Blanco.Ink, 0.3)
                 : cell.Fore ?? Blanco.Ink;
+            var iconKey = cell.IconKey ?? cell.Key;
+            if (cell.ShowIcon && CadGlyphs.CanDraw(iconKey))
+            {
+                float side = Math.Min(r.Width, r.Height) * 0.44f;
+                CadGlyphs.Draw(g, iconKey,
+                    new RectangleF(r.X + (r.Width - side) / 2f, r.Y + (r.Height - side) / 2f, side, side), fore);
+                continue;
+            }
             int pad = (int) Math.Round(5 * DpiScale);
             var textRect = Rectangle.Inflate(r, -pad, -pad);
             var flags = TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
