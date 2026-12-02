@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using System.Threading;
 using Microsoft.Extensions.Logging;
@@ -287,10 +287,11 @@ public class PdfExporter
         lock (state.Document)
         {
             var exportFormat = state.Embedder!.PrepareForExport(state.Image.Metadata);
-            DrawImageOnPage(state.Page, state.Embedder, state.Image.Metadata.PageSize, exportFormat, state.Compat);
+            var placement = DrawImageOnPage(state.Page, state.Embedder, state.Image.Metadata.PageSize, exportFormat,
+                state.Compat);
             if (state.OcrTask?.Result != null)
             {
-                DrawOcrTextOnPage(state.Page, state.OcrTask.Result, state.GlyphlessFont.Value);
+                DrawOcrTextOnPage(state.Page, state.OcrTask.Result, state.GlyphlessFont.Value, placement);
             }
         }
         state.IncrementProgress();
@@ -397,13 +398,20 @@ public class PdfExporter
         return state;
     }
 
-    private static void DrawOcrTextOnPage(PdfPage page, OcrResult ocrResult, PdfReference glyphlessFont)
+    private static void DrawOcrTextOnPage(PdfPage page, OcrResult ocrResult, PdfReference glyphlessFont,
+        ImagePlacement? placement = null)
     {
         var fonts = (PdfDictionary) page.Resources.Elements.GetValue("/Font", VCF.Create);
         fonts.Elements[GlyphlessFont.ResourceName] = glyphlessFont;
 
-        var pageHeight = page.Height.Point;
+        var pageHeight = placement?.Height ?? page.Height.Point;
         var content = new StringBuilder();
+        if (placement is { } pl)
+        {
+            // The image sits fitted on a standard sheet: lay the text out in image space and map it there
+            content.Append($"q {FormatPdfNumber(pl.Scale)} 0 0 {FormatPdfNumber(pl.Scale)} " +
+                           $"{FormatPdfNumber(pl.X)} {FormatPdfNumber(pl.Y)} cm\n");
+        }
         // Render mode 3 = invisible
         content.Append("q BT 3 Tr\n");
         // To keep the content stream small, we only set the font size when it changes, and position each word relative
@@ -414,7 +422,10 @@ public class PdfExporter
         // line breaks and end-of-line hyphens removed, so viewers that honour ActualText copy clean paragraphs.
         var paragraphText = GetParagraphActualText(ocrResult);
         int openParagraph = -1;
-        foreach (var info in GetGlyphlessOcrTextToDraw(page, ocrResult))
+        var textInfo = placement is { } p2
+            ? GetGlyphlessOcrTextToDraw(p2.Width, p2.Height, ocrResult)
+            : GetGlyphlessOcrTextToDraw(page, ocrResult);
+        foreach (var info in textInfo)
         {
             if (info.ParagraphId != openParagraph)
             {
@@ -444,6 +455,7 @@ public class PdfExporter
         }
         if (openParagraph != -1) content.Append("EMC\n");
         content.Append("ET Q\n");
+        if (placement != null) content.Append("Q\n");
         page.Contents.PrependContent().CreateStream(Encoding.ASCII.GetBytes(content.ToString()));
     }
 
@@ -495,10 +507,14 @@ public class PdfExporter
     private static string FormatPdfNumber(double value) =>
         value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private static IEnumerable<GlyphlessTextDrawInfo> GetGlyphlessOcrTextToDraw(PdfPage page, OcrResult ocrResult)
+    private static IEnumerable<GlyphlessTextDrawInfo> GetGlyphlessOcrTextToDraw(PdfPage page, OcrResult ocrResult) =>
+        GetGlyphlessOcrTextToDraw(page.Width.Point, page.Height.Point, ocrResult);
+
+    private static IEnumerable<GlyphlessTextDrawInfo> GetGlyphlessOcrTextToDraw(double pageWidth, double pageHeight,
+        OcrResult ocrResult)
     {
-        double hAdjust = page.Width.Point / ocrResult.PageBounds.w;
-        double vAdjust = page.Height.Point / ocrResult.PageBounds.h;
+        double hAdjust = pageWidth / ocrResult.PageBounds.w;
+        double vAdjust = pageHeight / ocrResult.PageBounds.h;
         foreach (var line in ocrResult.Lines)
         {
             // The glyphless font's glyph goes from the baseline up to 1 em, so sizing the font to the distance from the
@@ -595,8 +611,18 @@ public class PdfExporter
         return string.Concat(elements);
     }
 
-    private void DrawImageOnPage(PdfPage page, IEmbedder embedder, PageSize? pageSize, ImageExportFormat exportFormat,
-        PdfCompat compat)
+    /// <summary>
+    /// Papel: a standard sheet (width, height in points, portrait) that image pages are fitted and centred on, or null
+    /// to give each page its own size. Landscape images get the sheet turned.
+    /// </summary>
+    public static Func<(double Width, double Height)?>? StandardPageSize { get; set; }
+
+    /// <summary>Where an image was placed on a standard sheet: its natural size in points, the scale, and the
+    /// bottom-left corner.</summary>
+    private record struct ImagePlacement(double Width, double Height, double Scale, double X, double Y);
+
+    private ImagePlacement? DrawImageOnPage(PdfPage page, IEmbedder embedder, PageSize? pageSize,
+        ImageExportFormat exportFormat, PdfCompat compat)
     {
         using var xImage = XImage.FromImageSource(new ImageSource(embedder, exportFormat));
         if (compat != PdfCompat.Default)
@@ -604,10 +630,25 @@ public class PdfExporter
             xImage.Interpolate = false;
         }
         var (realWidth, realHeight) = GetRealSize(embedder, pageSize);
+        var sheet = StandardPageSize?.Invoke();
+        if (sheet is { } sh && sh.Width > 0 && sh.Height > 0 && realWidth > 0 && realHeight > 0)
+        {
+            double sheetW = sh.Width, sheetH = sh.Height;
+            if (realWidth > realHeight != sheetW > sheetH) (sheetW, sheetH) = (sheetH, sheetW);
+            double scale = Math.Min(sheetW / realWidth, sheetH / realHeight);
+            double w = realWidth * scale, h = realHeight * scale;
+            double x = (sheetW - w) / 2, top = (sheetH - h) / 2;
+            page.Width = Math.Round(sheetW, 3);
+            page.Height = Math.Round(sheetH, 3);
+            using XGraphics sheetGfx = XGraphics.FromPdfPage(page);
+            sheetGfx.DrawImage(xImage, x, top, w, h);
+            return new ImagePlacement(realWidth, realHeight, scale, x, sheetH - top - h);
+        }
         page.Width = realWidth;
         page.Height = realHeight;
         using XGraphics gfx = XGraphics.FromPdfPage(page);
         gfx.DrawImage(xImage, 0, 0, realWidth, realHeight);
+        return null;
     }
 
     private static (double width, double height) GetRealSize(IEmbedder embedder, PageSize? pageSize)

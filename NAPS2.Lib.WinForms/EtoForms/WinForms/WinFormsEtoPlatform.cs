@@ -265,6 +265,18 @@ public class WinFormsEtoPlatform : EtoPlatform
         return Size.Round((SizeF) size / GetScale(form));
     }
 
+    // A layout container hosted in a native panel is measured natively, in logical units like the window
+    public override Size GetContainerSize(Control container)
+    {
+        var native = container.ToNative();
+        return Size.Round((SizeF) native.ClientSize.ToEto() / GetScale(native));
+    }
+
+    public override void AttachContainerSizeChanged(Window window, Control container, Action action)
+    {
+        container.ToNative().SizeChanged += (_, _) => action();
+    }
+
     public override void SetClientSize(Window window, Size clientSize)
     {
         var native = window.ToNative();

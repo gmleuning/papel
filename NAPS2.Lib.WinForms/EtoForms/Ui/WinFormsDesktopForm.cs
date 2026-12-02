@@ -142,6 +142,8 @@ public class WinFormsDesktopForm : DesktopForm
             contextMenu.Font = _menuFont;
             if (contextMenu is WF.ToolStripDropDownMenu dropDownMenu) dropDownMenu.ShowImageMargin = false;
             Blanco.HookMenu(contextMenu);
+            // Right-clicking a page opens the box menu instead
+            BoxMenu.Replace(contextMenu);
         }
         PageListView.Spreads = PapelSettings.Current.Spreads;
         RefreshRote();
@@ -251,7 +253,7 @@ public class WinFormsDesktopForm : DesktopForm
         if (command == null) return;
         if (_menuItems.TryGetValue(command, out var menuItem) && menuItem.HasDropDownItems)
         {
-            menuItem.DropDown.Show(below);
+            BoxMenu.Show(menuItem, below);
         }
         else
         {
@@ -465,6 +467,8 @@ public class WinFormsDesktopForm : DesktopForm
 
         var wfContent = LayoutController.Container.ToNative();
         wfContent.Dock = WF.DockStyle.Fill;
+        // The pages get the room left of the Rote, not the whole window
+        LayoutController.UseContainerSize();
         var etoContainer = _container.ToEto();
         Content = etoContainer;
 
@@ -728,11 +732,11 @@ public class WinFormsDesktopForm : DesktopForm
             float scale = grid.DeviceDpi / 96f;
             int w = (int) Math.Round(grid.CellWidth * scale), h = (int) Math.Round(grid.CellHeight * scale);
             var local = new Point(cellIndex % grid.Columns * w, (cellIndex / grid.Columns + 1) * h);
-            item.DropDown.Show(grid.PointToScreen(local));
+            BoxMenu.Show(item, grid.PointToScreen(local));
         }
         else
         {
-            item.DropDown.Show(WF.Cursor.Position);
+            BoxMenu.Show(item, WF.Cursor.Position);
         }
     }
 

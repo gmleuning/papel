@@ -124,8 +124,25 @@ public static class Blanco
         }
     }
 
+    /// <summary>The program font, at the text size chosen in settings.</summary>
     public static Font Font(float sizeInPoints, FontStyle style = FontStyle.Regular) =>
-        FontOf(Family, sizeInPoints, style);
+        FontOf(Family, sizeInPoints * TextScale, style);
+
+    /// <summary>Text size from settings, as a factor (1 = normal).</summary>
+    public static float TextScale => (float) Math.Clamp(PapelSettings.Current.TextSize / 100.0, 0.6, 2.5);
+
+    /// <summary>Every font family that can be used: the bundled CAD fonts first, then the installed ones.</summary>
+    public static IReadOnlyList<string> AllFamilies()
+    {
+        lock (FontLock)
+        {
+            var available = Available();
+            return CadFamilies.Where(available.Contains)
+                .Concat(available.Where(f => !CadFamilies.Contains(f, StringComparer.OrdinalIgnoreCase))
+                    .Where(f => !f.StartsWith("@")).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
 
     /// <summary>A font in a specific family (e.g. Open Gorton), falling back to the program font.</summary>
     public static Font FontOf(string familyName, float sizeInPoints, FontStyle style = FontStyle.Regular)
@@ -229,6 +246,10 @@ public static class Blanco
                 link.LinkColor = Seal;
                 link.ActiveLinkColor = Ink;
                 link.VisitedLinkColor = Seal;
+                break;
+            case TrackBar bar:
+                bar.BackColor = PageWhite;
+                BlancoSlider.Cover(bar);
                 break;
             case ListBox list:
                 list.BorderStyle = BorderStyle.FixedSingle;

@@ -27,7 +27,7 @@ public class WinFormsPreviewForm : PreviewForm
     private const int BOX = 50;
 
     private readonly Panel _stripPanel = new() { BackColor = Blanco.PageWhite };
-    private readonly BoxGrid _strip = new() { CellWidth = BOX, CellHeight = BOX, FontSize = 7f };
+    private readonly BoxGrid _strip = new() { CellWidth = BOX, CellHeight = BOX, FontSize = 9f };
     private readonly HashSet<Command> _watched = [];
 
     public WinFormsPreviewForm(Naps2Config config, DesktopCommands desktopCommands, UiImageList imageList,
@@ -85,14 +85,16 @@ public class WinFormsPreviewForm : PreviewForm
                 command.EnabledChanged += (_, _) => Invoker.Current.InvokeDispatch(RefreshStrip);
             }
             bool isPage = key == "goto";
+            bool icon = !isPage && settings.ShowsIcon(true, key);
+            var label = RoteCatalog.Label(key);
+            var letter = PapelKeys.Letter(key);
             cells.Add(new BoxCell
             {
                 Key = key,
-                // The page box always tells which page this is
-                Text = isPage ? PageNumberText : key == "fit" && ZoomText != "" && !settings.ShowsIcon(true, key)
-                    ? ZoomText
-                    : RoteCatalog.Label(key),
-                ShowIcon = !isPage && settings.ShowsIcon(true, key),
+                // The page box always tells which page this is; text boxes show their key letter
+                Text = isPage ? PageNumberText : icon ? label : letter ?? label,
+                Tip = letter != null ? $"{label}  ·  {letter}" : label,
+                ShowIcon = icon,
                 Enabled = command?.Enabled ?? true,
                 On = active != null && EditorKeys.TryGetValue(key, out var editor) && editor == active
             });
@@ -133,8 +135,4 @@ public class WinFormsPreviewForm : PreviewForm
         if (_strip.Cells.Count > 0) RefreshStrip();
     }
 
-    protected override void OnZoomTextChanged()
-    {
-        if (_strip.Cells.Any(c => c.Key == "fit" && !c.ShowIcon)) RefreshStrip();
-    }
 }

@@ -55,6 +55,17 @@ public class LayoutController
         EtoPlatform.Current.AttachContainerSizeChanged(window, _layout, DoLayout);
     }
 
+    /// <summary>
+    /// After <see cref="Bind"/>, when the platform moves the layout container into its own native host: lay out to
+    /// the container's size instead of the whole window's.
+    /// </summary>
+    public void UseContainerSize()
+    {
+        if (_window == null || _isHosted) return;
+        _isHosted = true;
+        EtoPlatform.Current.AttachContainerSizeChanged(_window, _layout, DoLayout);
+    }
+
     private void BindCore(Window window)
     {
         if (_window != null) throw new InvalidOperationException();

@@ -429,10 +429,16 @@ public class DesktopCommands : IDisposable
         if (_imageListActions.Selection is null)
         {
             // Only the desktop form should show the selection count
-            SaveAllPdf.Text = SaveAllImages.Text = EmailAll.Text = ReverseAll.Text =
-                string.Format(UiStrings.AllCount, images.Count);
-            SaveSelectedPdf.Text = SaveSelectedImages.Text = EmailSelected.Text = ReverseSelected.Text =
-                string.Format(UiStrings.SelectedCount, selection.Count);
+            // Papel: each says what it does, as the box menus show them without section headers
+            int all = images.Count, sel = selection.Count;
+            SaveAllPdf.Text = $"Save all as P.D.F. ({all})";
+            SaveSelectedPdf.Text = $"Save selected as P.D.F. ({sel})";
+            SaveAllImages.Text = $"Save all as images ({all})";
+            SaveSelectedImages.Text = $"Save selected as images ({sel})";
+            EmailAll.Text = $"E-mail all ({all})";
+            EmailSelected.Text = $"E-mail selected ({sel})";
+            ReverseAll.Text = $"Reverse all ({all})";
+            ReverseSelected.Text = $"Reverse selected ({sel})";
         }
 
         // Other

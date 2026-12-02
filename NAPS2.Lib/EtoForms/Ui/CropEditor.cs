@@ -107,6 +107,59 @@ public class CropEditor : UnaryImageEditor
         return WorkingImage!.Clone();
     }
 
+    /// <summary>
+    /// Papel: when cropping several pages at once, show all of them laid over each other (the darkest ink wins), so a
+    /// crop that suits every page can be seen even if they aren't perfectly aligned.
+    /// </summary>
+    protected override void InitDisplayImage()
+    {
+        base.InitDisplayImage();
+        if (WorkingImage == null || SelectedImages.Count < 2 || !Config.Get(c => c.ApplyToAllSelected)) return;
+        try
+        {
+            var overlay = WorkingImage.CopyWithPixelFormat(ImagePixelFormat.RGB24);
+            foreach (var other in SelectedImages.Where(x => x != Image).Take(40))
+            {
+                using var cloned = other.GetClonedImage();
+                using var rendered = cloned.Render();
+                double factor = Math.Min(1.0, overlay.Width / (double) rendered.Width);
+                using var scaled = factor < 0.999 ? rendered.PerformTransform(new ScaleTransform(factor)) : rendered.Clone();
+                using var rgb = scaled.CopyWithPixelFormat(ImagePixelFormat.RGB24);
+                Darken(overlay, rgb);
+            }
+            WorkingImage.Dispose();
+            WorkingImage = overlay;
+            DisplayImage?.Dispose();
+            DisplayImage = WorkingImage.Clone();
+        }
+        catch (Exception ex)
+        {
+            Log.ErrorException("Could not lay the selected pages over each other", ex);
+        }
+    }
+
+    /// <summary>Keeps the darker of each pixel, stretching the other page to the same size.</summary>
+    private static unsafe void Darken(IMemoryImage target, IMemoryImage other)
+    {
+        using var targetLock = target.Lock(LockMode.ReadWrite, out var t);
+        using var otherLock = other.Lock(LockMode.ReadOnly, out var o);
+        for (int y = 0; y < t.h; y++)
+        {
+            int oy = Math.Min(o.h - 1, (int) ((long) y * o.h / t.h));
+            byte* tRow = t.ptr + y * t.stride;
+            byte* oRow = o.ptr + oy * o.stride;
+            for (int x = 0; x < t.w; x++)
+            {
+                int ox = Math.Min(o.w - 1, (int) ((long) x * o.w / t.w));
+                byte* tp = tRow + x * t.bytesPerPixel;
+                byte* op = oRow + ox * o.bytesPerPixel;
+                if (op[o.rOff] < tp[t.rOff]) tp[t.rOff] = op[o.rOff];
+                if (op[o.gOff] < tp[t.gOff]) tp[t.gOff] = op[o.gOff];
+                if (op[o.bOff] < tp[t.bOff]) tp[t.bOff] = op[o.bOff];
+            }
+        }
+    }
+
     protected override List<Transform> Transforms =>
     [
         new CropTransform(
