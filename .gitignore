@@ -7,3 +7,5 @@ packages/
 .idea/
 .nuget/
 moodbook/
+bin/
+obj/

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>papel opening</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'OpenGorton';src:url("./assets/92dd4fe83c1f8e7f6300ee4ae3b1d64d.otf") format("opentype")}
+body{margin:0;background:#2D2823}
+.obox{all:unset;box-sizing:border-box;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:'OpenGorton',monospace;font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:#1E1A16;border:1px solid #1E1A16;box-shadow:0 0 1px 0.15px rgba(30,26,22,0.5),inset 0 0 1px 0.15px rgba(30,26,22,0.35);cursor:pointer}
+.obox:hover,.obox:focus-visible{background:#1E1A16;color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 1120px; height: 800px; position: relative; overflow: hidden; background: #DCCAB2;">
+
+<svg aria-hidden="true" width="0" height="0" style="position: absolute;">
+<filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="0.6" result="b"></feGaussianBlur>
+<feComponentTransfer in="b" result="h"><feFuncA type="linear" slope="0.6"></feFuncA></feComponentTransfer>
+<feMerge><feMergeNode in="h"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+</filter>
+</svg>
+
+<img src="./assets/6179f6564bc81126b82d4cf0eb2801fc.webp" alt="PAPEL, hand lettered on a blank notebook cover with an open mesh spine" style="position: absolute; left: 0; top: 0; width: 1120px; height: 800px; display: block;">
+
+<div style="position: absolute; left: 116px; top: 423px; display: flex; z-index: 1">
+<button class="obox">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"><g filter="url(#soft)"><path d="M6 26V6M6 26H26M3.5 9.5L6 5.5L8.5 9.5M22.5 23.5L26.5 26L22.5 28.5"></path><path d="M11 6H26V21" stroke-dasharray="3 2.2"></path><path d="M4.5 24.5h3v3h-3z" fill="currentColor" stroke="none"></path></g></svg>
+NEW
+</button>
+<button class="obox" style="margin-left: -1px;">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"><g filter="url(#soft)"><path d="M4 10H18V28H4Z M13 19L27 5 M20 5H27V12"></path></g></svg>
+OPEN
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
