@@ -22,7 +22,7 @@ public abstract class DesktopForm : EtoFormBase
     protected readonly DesktopController _desktopController;
     private readonly ImageListActions _imageListActions;
     private readonly DesktopFormProvider _desktopFormProvider;
-    private readonly IDesktopSubFormController _desktopSubFormController;
+    protected readonly IDesktopSubFormController _desktopSubFormController;
     private readonly ImageTransfer _imageTransfer = new();
     private readonly Lazy<DesktopCommands> _commands;
     protected readonly IIconProvider _iconProvider;

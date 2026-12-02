@@ -11,7 +11,7 @@ public class BlackWhiteEditor : UnaryImageEditor
         base(config, imageList, thumbnailController)
     {
         IconName = "contrast_high";
-        Title = UiStrings.BlackAndWhite;
+        Title = "B | W";
 
         AttachDpiDependency(scale =>
             _thresholdSlider.Icon = iconProvider.GetIcon("contrast_high", IconScenario.Inline16, scale));

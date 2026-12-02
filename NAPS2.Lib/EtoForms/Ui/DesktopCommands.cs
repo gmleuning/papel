@@ -137,7 +137,7 @@ public class DesktopCommands : IDisposable
         };
         BlackWhite = new ActionCommand(desktopSubFormController.ShowBlackWhiteForm)
         {
-            Text = UiStrings.BlackAndWhite,
+            Text = "B | W...",
             IconName = "contrast_high"
         };
         Sharpen = new ActionCommand(desktopSubFormController.ShowSharpenForm)
@@ -370,7 +370,7 @@ public class DesktopCommands : IDisposable
         };
         CleanBlackWhite = new ActionCommand(desktopSubFormController.ShowAdaptiveThresholdForm)
         {
-            Text = "Clean black && white...",
+            Text = "Clean B | W...",
             IconName = "contrast_high"
         };
         WhitenMargins = new ActionCommand(desktopSubFormController.ShowMarginWhitenForm)

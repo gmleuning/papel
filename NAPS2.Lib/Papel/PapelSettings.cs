@@ -83,6 +83,36 @@ public class PapelSettings
     /// <summary>Show pages as spreads: back cover with front cover, then 2·3, 4·5 …</summary>
     public bool Spreads { get; set; }
 
+    /// <summary>Per-key display in the Rote: "icon" or "text". Keys not listed use <see cref="RoteDefaultDisplay"/>.</summary>
+    public Dictionary<string, string> RoteDisplay { get; set; } = new();
+
+    public string RoteDefaultDisplay { get; set; } = "text";
+
+    /// <summary>What the page viewer's box strip shows, in order (keys from the action catalog).</summary>
+    public List<string> ViewerItems { get; set; } = DefaultViewerItems();
+
+    /// <summary>Per-key display in the viewer: "icon" or "text". Keys not listed use <see cref="ViewerDefaultDisplay"/>.</summary>
+    public Dictionary<string, string> ViewerDisplay { get; set; } = new();
+
+    public string ViewerDefaultDisplay { get; set; } = "icon";
+
+    /// <summary>Replacement icon images (file paths) by action key, used everywhere the key is shown as an icon.</summary>
+    public Dictionary<string, string> CustomIcons { get; set; } = new();
+
+    public static List<string> DefaultViewerItems() =>
+    [
+        "goto", "prev", "next", "fit", "actual", "zoomOut", "zoomIn", "rotLeft", "rotRight", "flip", "deskew",
+        "customRotate", "crop", "bright", "hue", "bw", "cleanBw", "margins", "sharpen", "correct", "compress", "draw",
+        "split", "combine", "editWith", "undo", "redo", "reset", "savePdf", "saveImages", "delete"
+    ];
+
+    public bool ShowsIcon(bool viewer, string key)
+    {
+        var map = viewer ? ViewerDisplay : RoteDisplay;
+        var mode = map.TryGetValue(key, out var m) ? m : viewer ? ViewerDefaultDisplay : RoteDefaultDisplay;
+        return mode == "icon";
+    }
+
     public static List<string> DefaultRoteItems() =>
         ["open", "save", "ocr", "clean", "tools", "page", "reorder", "del", "clear", "zoomOut", "zoomIn", "spreads",
             "settings"];

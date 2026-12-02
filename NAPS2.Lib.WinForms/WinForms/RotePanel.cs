@@ -4,7 +4,7 @@ using NAPS2.Papel;
 
 namespace NAPS2.WinForms;
 
-/// <summary>Everything that can go in the Rote, by key.</summary>
+/// <summary>Every action that can go in the Rote or the page viewer's strip, by key.</summary>
 public static class RoteCatalog
 {
     public static readonly IReadOnlyList<(string Key, string Label)> All =
@@ -14,14 +14,32 @@ public static class RoteCatalog
         ("zoomOut", "Zoom out"), ("zoomIn", "Zoom in"), ("spreads", "Spreads"), ("settings", "Settings"),
         ("view", "View"), ("draw", "Draw"), ("editWith", "Edit with"), ("rotLeft", "Rotate L"),
         ("rotRight", "Rotate R"), ("flip", "Flip"), ("deskew", "Deskew"), ("crop", "Crop"), ("split", "Split"),
-        ("combine", "Combine"), ("bw", "Black / white"), ("margins", "Margins"), ("bright", "Brightness"),
-        ("hue", "Hue"), ("sharpen", "Sharpen"), ("correct", "Correct"), ("compress", "Compress"),
-        ("reset", "Reset"), ("console", "Console"), ("undo", "Undo"), ("redo", "Redo"), ("selectAll", "Select all")
+        ("combine", "Combine"), ("bw", "B | W"), ("cleanBw", "Clean B | W"), ("margins", "Margins"),
+        ("bright", "Brightness"), ("hue", "Hue"), ("sharpen", "Sharpen"), ("correct", "Correct"),
+        ("compress", "Compress"), ("reset", "Reset"), ("console", "Console"), ("undo", "Undo"), ("redo", "Redo"),
+        ("selectAll", "Select all"), ("splitSpreads", "Split spreads"), ("savePdf", "Save P.D.F."),
+        ("saveImages", "Save images")
     ];
 
-    public static string Label(string key) => All.FirstOrDefault(x => x.Key == key).Label ?? key;
+    /// <summary>What the page viewer's strip can hold (it works on the page being viewed).</summary>
+    public static readonly IReadOnlyList<(string Key, string Label)> Viewer =
+    [
+        ("goto", "Page"), ("prev", "Previous"), ("next", "Next"), ("first", "First"), ("last", "Last"),
+        ("fit", "Fit"), ("actual", "1 : 1"), ("zoomOut", "Zoom out"), ("zoomIn", "Zoom in"),
+        ("rotLeft", "Rotate L"), ("rotRight", "Rotate R"), ("flip", "Flip"), ("deskew", "Deskew"),
+        ("customRotate", "Angle"), ("crop", "Crop"), ("bright", "Brightness"), ("hue", "Hue"), ("bw", "B | W"),
+        ("cleanBw", "Clean B | W"), ("margins", "Margins"), ("sharpen", "Sharpen"), ("correct", "Correct"),
+        ("compress", "Compress"), ("draw", "Draw"), ("split", "Split"), ("combine", "Combine"),
+        ("editWith", "Edit with"), ("undo", "Undo"), ("redo", "Redo"), ("reset", "Reset"),
+        ("savePdf", "Save P.D.F."), ("saveImages", "Save images"), ("delete", "Delete")
+    ];
+
+    public static string Label(string key) =>
+        All.FirstOrDefault(x => x.Key == key).Label ?? Viewer.FirstOrDefault(x => x.Key == key).Label ?? key;
 
     public static bool Exists(string key) => All.Any(x => x.Key == key);
+
+    public static bool ExistsInViewer(string key) => Viewer.Any(x => x.Key == key);
 }
 
 /// <summary>

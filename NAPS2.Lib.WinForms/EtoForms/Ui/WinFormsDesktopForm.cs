@@ -59,6 +59,8 @@ public class WinFormsDesktopForm : DesktopForm
         _uiImageList = imageList;
         _form = this.ToNative();
         _form.FormClosing += OnFormClosing;
+        // Every way into settings (the Rote box, the commands, the shortcuts) opens Papel's one window
+        DesktopSubFormController.PapelSettings = section => Invoker.Current.Invoke(() => ShowPapelSettings(section));
 
         // TODO: Remove this if https://github.com/picoe/Eto/issues/2601 is fixed
         NativeListView.KeyDown += (_, e) => OnKeyDown(new KeyEventArgs(e.KeyData.ToEto(), KeyEventType.KeyDown));
@@ -162,7 +164,6 @@ public class WinFormsDesktopForm : DesktopForm
     private bool _openingDismissed;
     private readonly Dictionary<Command, WF.ToolStripDropDownItem> _menuItems = new();
     private readonly HashSet<Command> _watchedCommands = new();
-    private WF.ContextMenuStrip? _settingsMenu;
 
     /// <summary>What a Rote key does: a plain command, or a command whose menu opens under the box.</summary>
     private Command? RoteCommand(string key) => key switch
@@ -191,6 +192,10 @@ public class WinFormsDesktopForm : DesktopForm
         "combine" => Commands.Combine,
         "bw" => Commands.BlackWhite,
         "margins" => Commands.WhitenMargins,
+        "cleanBw" => Commands.CleanBlackWhite,
+        "splitSpreads" => Commands.SplitSpreads,
+        "savePdf" => Commands.SaveAllPdf,
+        "saveImages" => Commands.SaveAllImages,
         "bright" => Commands.BrightCont,
         "hue" => Commands.HueSat,
         "sharpen" => Commands.Sharpen,
@@ -221,6 +226,7 @@ public class WinFormsDesktopForm : DesktopForm
             {
                 Key = key,
                 Text = RoteCatalog.Label(key),
+                ShowIcon = settings.ShowsIcon(false, key),
                 Enabled = command?.Enabled ?? true,
                 On = key == "spreads" && settings.Spreads
             });
@@ -238,7 +244,7 @@ public class WinFormsDesktopForm : DesktopForm
                 SetSpreads(!PapelSettings.Current.Spreads);
                 return;
             case "settings":
-                ShowSettingsMenu(below);
+                ShowPapelSettings();
                 return;
         }
         var command = RoteCommand(e.Cell.Key);
@@ -253,36 +259,36 @@ public class WinFormsDesktopForm : DesktopForm
         }
     }
 
-    private void ShowSettingsMenu(Point location)
-    {
-        if (_settingsMenu == null)
-        {
-            _settingsMenu = new WF.ContextMenuStrip
-            {
-                Renderer = _mainToolStrip.Renderer,
-                Font = _menuFont,
-                ShowImageMargin = false,
-                Padding = new WF.Padding(0, 6, 0, 6)
-            };
-            _settingsMenu.Items.Add(new WF.ToolStripMenuItem("ROTE AND FONT…", null, (_, _) => ShowRoteSettings()));
-            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.Settings));
-            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.PdfSettings));
-            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.ImageSettings));
-            _settingsMenu.Items.Add(new WF.ToolStripSeparator());
-            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.About));
-        }
-        _settingsMenu.Show(location);
-    }
+    private bool _settingsOpen;
 
-    private void ShowRoteSettings()
+    /// <summary>Papel's one settings window, opened at a section (Rote by default).</summary>
+    private void ShowPapelSettings(string? section = null)
     {
-        using var form = new RoteSettingsForm(RefreshRote);
-        form.ShowDialog(_form);
-        if (form.FontWasChanged)
+        if (_settingsOpen) return;
+        _settingsOpen = true;
+        try
         {
-            // Every font in the window was made from the old family, so rebuild the window
-            Blanco.ResetFamily();
-            SetCulture(Config.Get(c => c.Culture) ?? "en");
+            using var form = new PapelSettingsForm(Config, () =>
+            {
+                RefreshRote();
+                SetSpreads(PapelSettings.Current.Spreads);
+                if (_consoleSplit.Panel2Collapsed == PapelSettings.Current.ConsoleVisible) SetConsoleVisible(PapelSettings.Current.ConsoleVisible, false);
+            }, which => _desktopSubFormController.ShowLegacySettings(which), section);
+            form.ShowDialog(_form);
+            if (form.FontWasChanged)
+            {
+                // Every font in the window was made from the old family, so rebuild the window
+                Blanco.ResetFamily();
+                SetCulture(Config.Get(c => c.Culture) ?? "en");
+            }
+            else
+            {
+                RefreshRote();
+            }
+        }
+        finally
+        {
+            _settingsOpen = false;
         }
     }
 
