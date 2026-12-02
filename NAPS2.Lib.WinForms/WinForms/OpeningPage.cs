@@ -13,8 +13,8 @@ namespace NAPS2.WinForms;
 public class OpeningPage : Control
 {
     // Where the boxes sit on the cover image, as fractions of the image (from the 1120×800 design)
-    private const float BOX_LEFT = 160f / 1120f;
-    private const float BOX_TOP = 398f / 800f;
+    private const float BOX_LEFT = 116f / 1120f;
+    private const float BOX_TOP = 423f / 800f;
     private const float BOX_SIZE = 96f / 800f;
 
     // CAD-style glyphs on a 32-unit grid: solid, dashed, filled
@@ -109,14 +109,25 @@ public class OpeningPage : Control
             }
             var fore = dark ? Color.White : Blanco.Ink;
             float iconSize = box.Width * 30f / 96f;
-            var textSize = TextRenderer.MeasureText(labels[i], _font);
+            // 0.16em letter spacing, as in the design
+            float tracking = _fontPx * 0.16f;
+            var widths = labels[i].Select(ch =>
+                (float) TextRenderer.MeasureText(g, ch.ToString(), _font, Size.Empty,
+                    TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width).ToArray();
+            float textW = widths.Sum() + tracking * (widths.Length - 1);
+            int textH = TextRenderer.MeasureText(labels[i], _font).Height;
             float gap = box.Width * 10f / 96f;
-            float total = iconSize + gap + textSize.Height;
+            float total = iconSize + gap + textH;
             float top = box.Y + (box.Height - total) / 2;
             DrawIcon(g, icons[i], new RectangleF(box.X + (box.Width - iconSize) / 2, top, iconSize, iconSize), fore);
-            TextRenderer.DrawText(g, labels[i], _font,
-                new Point(box.X + (box.Width - textSize.Width) / 2, (int) (top + iconSize + gap)), fore,
-                TextFormatFlags.NoPrefix);
+            float tx = box.X + (box.Width - textW) / 2;
+            for (int c = 0; c < labels[i].Length; c++)
+            {
+                TextRenderer.DrawText(g, labels[i][c].ToString(), _font,
+                    new Point((int) Math.Round(tx), (int) (top + iconSize + gap)), fore,
+                    TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+                tx += widths[c] + tracking;
+            }
         }
         // The two boxes share their middle edge
         var outer = Rectangle.Union(_boxes[0], _boxes[1]);
