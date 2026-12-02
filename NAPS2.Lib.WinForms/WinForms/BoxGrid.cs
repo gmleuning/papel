@@ -19,6 +19,9 @@ public class BoxCell
     public string? IconKey { get; set; }
     /// <summary>A font for this cell only (e.g. the font list shows each font in itself).</summary>
     public string? FontFamily { get; set; }
+
+    /// <summary>Hover text. Boxes showing an icon get their name by default.</summary>
+    public string? Tip { get; set; }
 }
 
 /// <summary>
@@ -34,6 +37,7 @@ public class BoxGrid : Control
     private float _fontSize = 9f;
     private int _hover = -1;
     private readonly Dictionary<string, Font> _fonts = new();
+    private readonly ToolTip _tip = new() { InitialDelay = 350, ReshowDelay = 100, AutoPopDelay = 8000 };
 
     public BoxGrid()
     {
@@ -129,6 +133,25 @@ public class BoxGrid : Control
         return font;
     }
 
+    /// <summary>The cell's font, made smaller when its longest word would not fit across the box.</summary>
+    private Font FittedFont(Graphics g, BoxCell cell, string label, int width)
+    {
+        var font = FontFor(cell);
+        int widest = label.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => TextRenderer.MeasureText(g, w, font, Size.Empty, TextFormatFlags.NoPadding).Width)
+            .DefaultIfEmpty(0).Max();
+        if (widest <= width || widest == 0) return font;
+        float size = (float) Math.Max(5, Math.Floor(_fontSize * width / (double) widest * 4) / 4);
+        var family = cell.FontFamily ?? "";
+        var key = family + "|" + size.ToString("0.00");
+        if (!_fonts.TryGetValue(key, out var small))
+        {
+            small = family == "" ? Blanco.Font(size) : Blanco.FontOf(family, size);
+            _fonts[key] = small;
+        }
+        return small;
+    }
+
     private void ClearFonts()
     {
         foreach (var f in _fonts.Values) f.Dispose();
@@ -137,7 +160,11 @@ public class BoxGrid : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) ClearFonts();
+        if (disposing)
+        {
+            ClearFonts();
+            _tip.Dispose();
+        }
         base.Dispose(disposing);
     }
 
@@ -171,7 +198,8 @@ public class BoxGrid : Control
             var flags = TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
                         (AlignLeft ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter);
             if (AlignLeft) textRect.Inflate(-(int) Math.Round(6 * DpiScale), 0);
-            TextRenderer.DrawText(g, Blanco.Caps(cell.Text), FontFor(cell), textRect, fore, flags);
+            var label = Blanco.Caps(cell.Text);
+            TextRenderer.DrawText(g, label, FittedFont(g, cell, label, textRect.Width), textRect, fore, flags);
         }
         // The shared ink grid, drawn last so every box has the same single line
         int cols = Math.Min(_columns, _cells.Count);
@@ -201,6 +229,9 @@ public class BoxGrid : Control
         {
             _hover = i;
             Cursor = i >= 0 && _cells[i].Enabled ? Cursors.Hand : Cursors.Default;
+            var cell = i >= 0 ? _cells[i] : null;
+            var tip = cell == null ? null : cell.Tip ?? (cell.ShowIcon ? cell.Text : null);
+            _tip.SetToolTip(this, string.IsNullOrEmpty(tip) ? null : Blanco.Caps(tip));
             Invalidate();
         }
     }

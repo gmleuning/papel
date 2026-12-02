@@ -76,10 +76,10 @@ public static class InternalDefaults
             {
                 Metadata = new PdfMetadata
                 {
-                    Title = UiStrings.ScannedImage,
-                    Subject = UiStrings.ScannedImage,
-                    Author = UiStrings.Naps2,
-                    Creator = UiStrings.Naps2,
+                    Title = "",
+                    Subject = "",
+                    Author = "",
+                    Creator = "Papel",
                     Keywords = ""
                 },
                 Encryption = new PdfEncryption

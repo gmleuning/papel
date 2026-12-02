@@ -535,6 +535,12 @@ public class PreviewForm : EtoDialogBase
         _previewKsm.Assign("Left", () => _ = GoTo(ImageIndex - 1));
         _previewKsm.Assign("Up", () => _ = GoTo(ImageIndex - 1));
 
+        // Papel: one letter per action (see the viewer strip); configured shortcuts below take precedence
+        foreach (var (key, shortcut) in NAPS2.Papel.PapelKeys.Shortcuts())
+        {
+            _previewKsm.Assign(shortcut, () => RunViewerKey(key));
+        }
+
         // Configured defaults
 
         var ks = Config.Get(c => c.KeyboardShortcuts);

@@ -28,6 +28,7 @@ public class PapelSettingsForm : Form
     private readonly Action _changed;
     private readonly Action<string> _openMore;
     private readonly string _originalFont;
+    private readonly int _originalSize;
     private readonly BoxGrid _sectionGrid = new() { Columns = 1, CellWidth = 150, CellHeight = 46, FontSize = 11f, AlignLeft = true };
     private readonly Panel _content = new() { AutoScroll = true, BackColor = Blanco.PageWhite };
     private readonly RotePanel _rotePreview = new() { Dock = System.Windows.Forms.DockStyle.Right };
@@ -45,6 +46,7 @@ public class PapelSettingsForm : Form
         _changed = changed;
         _openMore = openMore;
         _originalFont = PapelSettings.Current.FontFamily;
+        _originalSize = PapelSettings.Current.TextSize;
         if (section != null && Sections.Any(x => x.Key == section)) _section = section;
         Text = "PAPEL · SETTINGS";
         BackColor = Blanco.PageWhite;
@@ -83,7 +85,8 @@ public class PapelSettingsForm : Form
     }
 
     /// <summary>Whether the font was changed, which needs the main window rebuilt.</summary>
-    public bool FontWasChanged => PapelSettings.Current.FontFamily != _originalFont;
+    public bool FontWasChanged =>
+        PapelSettings.Current.FontFamily != _originalFont || PapelSettings.Current.TextSize != _originalSize;
 
     private static PapelSettings P => PapelSettings.Current;
 
@@ -194,18 +197,9 @@ public class PapelSettingsForm : Form
         Heading("Box size");
         Grid(4, 52, 52, 11f, Sizes.Select(v => new BoxCell { Key = v.ToString(), Text = v.ToString(), On = v == P.RoteBoxSize }),
             k => { P.RoteBoxSize = int.Parse(k); Save(); Build(); });
-        Heading("Contents · click to add or remove");
-        Grid(8, 72, 66, 8f, RoteCatalog.All.Select(x => new BoxCell
-        {
-            Key = x.Key, Text = x.Label, On = P.RoteItems.Contains(x.Key),
-            Fore = P.RoteItems.Contains(x.Key) ? null : Blanco.Timber
-        }), k =>
-        {
-            if (!P.RoteItems.Remove(k)) P.RoteItems.Add(k);
-            if (_picked == k && !P.RoteItems.Contains(k)) _picked = null;
-            Save();
-            Build();
-        });
+        Heading("Contents · click: text · again: icon · again: out");
+        Grid(8, 72, 66, 8f, RoteCatalog.All.Select(x => ContentCell(x.Key, x.Label, false)),
+            k => { Cycle(false, k); Save(); Build(); });
         BuildPickedControls(false);
     }
 
@@ -221,22 +215,96 @@ public class PapelSettingsForm : Form
     private void BuildViewer()
     {
         P.ViewerItems = P.ViewerItems.Where(RoteCatalog.ExistsInViewer).Distinct().ToList();
-        Heading("The strip over the page · pick a box to change it");
-        Grid(Math.Max(1, Math.Min(16, P.ViewerItems.Count)), 46, 46, 7f, P.ViewerItems.Select(k => new BoxCell
-            { Key = k, Text = RoteCatalog.Label(k), On = k == _picked, ShowIcon = P.ShowsIcon(true, k) }), Pick);
-        Heading("Contents · click to add or remove");
-        Grid(8, 72, 66, 8f, RoteCatalog.Viewer.Select(x => new BoxCell
+        Heading("The strip over the page · click: text · again: out · right-click: pick");
+        StripGrid();
+        Heading("Contents · click: icon · again: text · again: out");
+        Grid(8, 72, 66, 8f, RoteCatalog.Viewer.Select(x => ContentCell(x.Key, x.Label, true)),
+            k => { Cycle(true, k); Save(); Build(); });
+        BuildPickedControls(true);
+    }
+
+    /// <summary>A catalog box: ink when in use, showing its icon when it is shown as an icon.</summary>
+    private BoxCell ContentCell(string key, string label, bool viewer)
+    {
+        var items = viewer ? P.ViewerItems : P.RoteItems;
+        bool used = items.Contains(key);
+        bool icon = used && P.ShowsIcon(viewer, key);
+        return new BoxCell
         {
-            Key = x.Key, Text = x.Label, On = P.ViewerItems.Contains(x.Key),
-            Fore = P.ViewerItems.Contains(x.Key) ? null : Blanco.Timber
-        }), k =>
+            Key = key, Text = label, On = used, ShowIcon = icon, Tip = label,
+            Fore = used ? null : Blanco.Timber
+        };
+    }
+
+    /// <summary>
+    /// One click on a catalog box. The Rote goes out → text → icon → out; the viewer out → icon → text → out.
+    /// </summary>
+    private void Cycle(bool viewer, string key)
+    {
+        var items = viewer ? P.ViewerItems : P.RoteItems;
+        var display = viewer ? P.ViewerDisplay : P.RoteDisplay;
+        string first = viewer ? "icon" : "text", second = viewer ? "text" : "icon";
+        if (!items.Contains(key))
         {
-            if (!P.ViewerItems.Remove(k)) P.ViewerItems.Add(k);
-            if (_picked == k && !P.ViewerItems.Contains(k)) _picked = null;
+            // Goes in at its place in the catalog, after the boxes that come before it there
+            var catalog = (viewer ? RoteCatalog.Viewer : RoteCatalog.All).Select(x => x.Key).ToList();
+            int rank = catalog.IndexOf(key);
+            int at = items.FindIndex(k => catalog.IndexOf(k) > rank);
+            items.Insert(at < 0 ? items.Count : at, key);
+            display[key] = first;
+        }
+        else if ((P.ShowsIcon(viewer, key) ? "icon" : "text") == first)
+        {
+            display[key] = second;
+        }
+        else
+        {
+            items.Remove(key);
+            display.Remove(key);
+            if (_picked == key) _picked = null;
+        }
+    }
+
+    /// <summary>The viewer strip as it will look. Click: icon → text → out. Right-click picks a box.</summary>
+    private void StripGrid()
+    {
+        var grid = new BoxGrid
+        {
+            Columns = Math.Max(1, Math.Min(16, P.ViewerItems.Count)), CellWidth = 46, CellHeight = 46, FontSize = 8f
+        };
+        grid.SetCells(P.ViewerItems.Select(k =>
+        {
+            var label = RoteCatalog.Label(k);
+            var letter = PapelKeys.Letter(k);
+            bool icon = P.ShowsIcon(true, k);
+            return new BoxCell
+            {
+                Key = k, Text = icon ? label : letter ?? label, On = k == _picked, ShowIcon = icon,
+                Tip = letter != null ? $"{label}  ·  {letter}" : label
+            };
+        }));
+        grid.CellClick += (_, e) =>
+        {
+            var k = e.Cell.Key;
+            if (e.Button == MouseButtons.Right)
+            {
+                Pick(k);
+                return;
+            }
+            if (P.ShowsIcon(true, k))
+            {
+                P.ViewerDisplay[k] = "text";
+            }
+            else
+            {
+                P.ViewerItems.Remove(k);
+                P.ViewerDisplay.Remove(k);
+                if (_picked == k) _picked = null;
+            }
             Save();
             Build();
-        });
-        BuildPickedControls(true);
+        };
+        Add(grid);
     }
 
     private void Pick(string key)
@@ -251,15 +319,12 @@ public class PapelSettingsForm : Form
         var items = viewer ? P.ViewerItems : P.RoteItems;
         var display = viewer ? P.ViewerDisplay : P.RoteDisplay;
         bool has = _picked != null;
-        bool icon = has && P.ShowsIcon(viewer, _picked!);
         bool custom = has && P.CustomIcons.ContainsKey(_picked!);
-        Heading(viewer ? "Picked box" : "Picked box · pick one in the Rote");
-        Grid(7, 92, 46, 9f,
+        Heading(viewer ? "Picked box · right-click one in the strip" : "Picked box · pick one in the Rote");
+        Grid(5, 92, 46, 9f,
         [
             new BoxCell { Key = "earlier", Text = "Earlier", Enabled = has },
             new BoxCell { Key = "later", Text = "Later", Enabled = has },
-            new BoxCell { Key = "icon", Text = "Icon", Enabled = has, On = has && icon },
-            new BoxCell { Key = "text", Text = "Text", Enabled = has, On = has && !icon },
             new BoxCell { Key = "replace", Text = "Replace icon", Enabled = has },
             new BoxCell { Key = "resetIcon", Text = "Reset icon", Enabled = custom },
             new BoxCell { Key = "remove", Text = "Remove", Enabled = has, Fore = Blanco.Seal }
@@ -357,14 +422,19 @@ public class PapelSettingsForm : Form
 
     // ---- Font ----
 
+    private static readonly int[] TextSizes = [90, 100, 115, 130, 150, 175];
+
     private void BuildFont()
     {
-        Heading("Font · CAD only");
-        Grid(1, 340, 40, 12f, Blanco.CadFamilies.Select(f => new BoxCell
+        Heading("Text size · percent");
+        Grid(6, 60, 52, 11f, TextSizes.Select(v => new BoxCell { Key = v.ToString(), Text = v.ToString(), On = v == P.TextSize }),
+            k => { P.TextSize = int.Parse(k); Save(false); Build(); });
+        Heading("Font");
+        Grid(3, 300, 40, 12f, Blanco.AllFamilies().Select(f => new BoxCell
         {
-            Key = f, Text = f, FontFamily = f, On = f == P.FontFamily, Enabled = Blanco.IsAvailable(f)
+            Key = f, Text = f, FontFamily = f, On = string.Equals(f, P.FontFamily, StringComparison.OrdinalIgnoreCase)
         }), k => { P.FontFamily = k; Save(false); Build(); }, true);
-        Note(FontWasChanged ? "The new font is used once this window closes." : "Every word in Papel is set in this font.");
+        Note(FontWasChanged ? "The new font and size are used once this window closes." : "Every word in Papel is set in this font.");
     }
 
     // ---- P.D.F. ----
@@ -385,6 +455,12 @@ public class PapelSettingsForm : Form
     private void BuildPdf()
     {
         var pdf = Pdf;
+        if (pdf.Metadata.WithoutLegacy() != pdf.Metadata)
+        {
+            // Settings carried over from NAPS2 still say "Scanned Image" and "NAPS2"
+            SetPdf(pdf with { Metadata = pdf.Metadata.WithoutLegacy() });
+            pdf = Pdf;
+        }
         Heading("Archive standard");
         (PdfCompat Value, string Label)[] compat =
         [
@@ -393,6 +469,14 @@ public class PapelSettingsForm : Form
         ];
         Grid(5, 112, 46, 9f, compat.Select(x => new BoxCell { Key = x.Value.ToString(), Text = x.Label, On = pdf.Compat == x.Value }),
             k => { SetPdf(pdf with { Compat = Enum.Parse<PdfCompat>(k) }); Build(); });
+        Heading("Page size · pages are fitted and centred on the sheet");
+        Grid(6, 92, 46, 9f, new[] { ("", "Own size") }.Concat(PapelSettings.PageSizes.Select(x => (x.Key, x.Label)))
+                .Select(x => new BoxCell
+                {
+                    Key = x.Item1 == "" ? "own" : x.Item1, Text = x.Item2,
+                    On = (x.Item1 == "" ? "" : x.Item1) == P.PdfPageSize
+                }),
+            k => { P.PdfPageSize = k == "own" ? "" : k; Save(false); Build(); });
         Heading("Saving");
         Toggle("One P.D.F. per page", pdf.SinglePagePdfs, v => SetPdf(pdf with { SinglePagePdfs = v }));
         Toggle("Save without asking", pdf.SkipSavePrompt, v => SetPdf(pdf with { SkipSavePrompt = v }));

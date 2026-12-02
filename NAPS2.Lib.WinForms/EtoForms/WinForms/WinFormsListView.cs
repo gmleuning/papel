@@ -87,7 +87,7 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
         });
 
         UpdateColors();
-        _view.ClientSizeChanged += (_, _) => RelayoutSpreads();
+        _view.ClientSizeChanged += (_, _) => Rearrange();
         _view.HandleCreated +=(_, _) => _behavior.ColorScheme.ColorSchemeChanged += OnColorSchemeChanged;
         _view.HandleDestroyed += (_, _) => _behavior.ColorScheme.ColorSchemeChanged -= OnColorSchemeChanged;
         _view.Disposed += (_, _) => DisposeColors();
@@ -182,7 +182,23 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
         _cellW = hSpacing;
         _cellH = vSpacing;
         WinFormsHacks.SetListSpacing(_view, hSpacing, vSpacing);
-        RelayoutSpreads();
+        Rearrange();
+    }
+
+    /// <summary>
+    /// Lays the pages out again for the current cell size and width. Windows keeps the old positions when the
+    /// spacing changes, which let a row run on under the Rote.
+    /// </summary>
+    private void Rearrange()
+    {
+        if (_spreads)
+        {
+            RelayoutSpreads();
+        }
+        else if (_view.IsHandleCreated && _view.Items.Count > 0)
+        {
+            _view.ArrangeIcons(ListViewAlignment.Top);
+        }
     }
 
     /// <summary>The order pages are shown in as spreads: the last page (back cover) first, then 1, 2, 3 …</summary>
@@ -539,7 +555,8 @@ public class WinFormsListView<T> : IListView<T> where T : notnull
 
     private void OnItemDrag(object? sender, ItemDragEventArgs e)
     {
-        if (!_behavior.AllowDragDrop)
+        // A right-button drag would swallow the click that opens the page menu
+        if (!_behavior.AllowDragDrop || e.Button != MouseButtons.Left)
         {
             return;
         }

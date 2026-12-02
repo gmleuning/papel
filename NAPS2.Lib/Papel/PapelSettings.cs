@@ -71,6 +71,21 @@ public class PapelSettings
     /// <summary>The program font. Only the CAD stroke fonts are offered.</summary>
     public string FontFamily { get; set; } = "Hershey Roman Duplex";
 
+    /// <summary>Text size for the whole program, in percent of normal.</summary>
+    public int TextSize { get; set; } = 115;
+
+    /// <summary>Standard page size for saved P.D.F.s: "" keeps each page's own size, else a key of
+    /// <see cref="PageSizes"/>.</summary>
+    public string PdfPageSize { get; set; } = "";
+
+    /// <summary>Standard page sizes in millimetres.</summary>
+    public static readonly (string Key, string Label, double WidthMm, double HeightMm)[] PageSizes =
+    [
+        ("a3", "A3", 297, 420), ("a4", "A4", 210, 297), ("a5", "A5", 148, 210), ("a6", "A6", 105, 148),
+        ("b5", "B5", 176, 250), ("letter", "Letter", 215.9, 279.4), ("legal", "Legal", 215.9, 355.6),
+        ("6x9", "6 × 9 in", 152.4, 228.6), ("5x8", "5 × 8 in", 127, 203.2), ("royal", "Royal", 156, 234)
+    ];
+
     /// <summary>How many boxes wide the Rote is.</summary>
     public int RoteColumns { get; set; } = 2;
 
@@ -162,6 +177,19 @@ public class PapelSettings
     private static PapelSettings? _instance;
 
     public static PapelSettings Current => _instance ??= Load();
+
+    static PapelSettings()
+    {
+        // Saved P.D.F.s use the standard page size picked in settings
+        NAPS2.Pdf.PdfExporter.StandardPageSize = () =>
+        {
+            var key = Current.PdfPageSize;
+            if (string.IsNullOrEmpty(key)) return null;
+            var size = PageSizes.FirstOrDefault(p => p.Key == key);
+            if (size.Key == null) return null;
+            return (size.WidthMm / 25.4 * 72, size.HeightMm / 25.4 * 72);
+        };
+    }
 
     public static PapelSettings Load()
     {
