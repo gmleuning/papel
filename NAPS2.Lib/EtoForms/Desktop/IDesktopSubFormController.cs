@@ -18,10 +18,7 @@ public interface IDesktopSubFormController
     void ShowSplitForm();
     void ShowCombineForm();
     void ShowRotateForm();
-    void ShowProfilesForm();
     void ShowOcrForm();
-    void ShowBatchScanForm();
-    void ShowScannerSharingForm();
     void ShowViewerForm();
     void ShowPdfSettingsForm();
     void ShowImageSettingsForm();
@@ -29,5 +26,4 @@ public interface IDesktopSubFormController
     void ShowAboutForm();
     void ShowSettingsForm();
     void ShowToolbarSettingsForm();
-    void ShowManualDuplexForm();
 }

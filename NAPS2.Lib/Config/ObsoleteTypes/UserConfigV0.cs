@@ -4,7 +4,6 @@ using NAPS2.ImportExport.Images;
 using NAPS2.Pdf;
 using NAPS2.Ocr;
 using NAPS2.Scan;
-using NAPS2.Scan.Batch;
 using NAPS2.Serialization;
 
 namespace NAPS2.Config.ObsoleteTypes;
@@ -49,7 +48,6 @@ public class UserConfigV0
 
     public int ThumbnailSize { get; set; } = ThumbnailSizes.DEFAULT_SIZE;
 
-    public BatchSettings? LastBatchSettings { get; set; }
 
     public DockStyle DesktopToolStripDock { get; set; }
 

@@ -30,6 +30,11 @@
   </ItemGroup>
   
   <ItemGroup>
+    <EmbeddedResource Include="Resources\Fonts\*.ttf" LogicalName="papel.font.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\opening-cover.jpg" LogicalName="papel.opening-cover.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Update="**/*.resx">
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>

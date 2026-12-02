@@ -7,7 +7,6 @@ using NAPS2.Ocr;
 using NAPS2.Papel;
 using NAPS2.Pdf;
 using NAPS2.Scan;
-using NAPS2.Scan.Batch;
 using NAPS2.Update;
 
 namespace NAPS2.Modules;
@@ -19,12 +18,10 @@ public class GuiModule : Module
 {
     protected override void Load(ContainerBuilder builder)
     {
-        builder.RegisterType<BatchScanPerformer>().As<IBatchScanPerformer>();
         builder.RegisterType<MessageBoxErrorOutput>().As<ErrorOutput>();
         builder.RegisterType<EtoOverwritePrompt>().As<IOverwritePrompt>();
         builder.RegisterType<EtoOperationProgress>().As<OperationProgress>().SingleInstance();
         builder.RegisterType<EtoDialogHelper>().As<DialogHelper>();
-        builder.RegisterType<EtoDevicePrompt>().As<IDevicePrompt>();
         builder.RegisterType<EtoPdfPasswordProvider>().As<IPdfPasswordProvider>();
         builder.RegisterType<NotificationManager>().AsSelf().SingleInstance();
         builder.RegisterType<Notify>().As<INotify>();
@@ -32,7 +29,6 @@ public class GuiModule : Module
         builder.RegisterType<DesktopController>().AsSelf().SingleInstance();
         builder.RegisterType<UpdateChecker>().As<IUpdateChecker>();
         builder.RegisterType<ExportController>().As<IExportController>();
-        builder.RegisterType<DesktopScanController>().As<IDesktopScanController>().SingleInstance();
         builder.RegisterType<DesktopSubFormController>().As<IDesktopSubFormController>().SingleInstance();
         builder.RegisterType<DesktopFormProvider>().AsSelf().SingleInstance();
         builder.RegisterType<ImageListActions>().AsSelf().SingleInstance();

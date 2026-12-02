@@ -9,7 +9,6 @@ using NAPS2.ImportExport.Images;
 using NAPS2.Platform.Windows;
 using NAPS2.Recovery;
 using NAPS2.Remoting;
-using NAPS2.Remoting.Server;
 using NAPS2.Scan;
 using NAPS2.Update;
 
@@ -24,17 +23,14 @@ public class DesktopController
     private readonly OperationProgress _operationProgress;
     private readonly Naps2Config _config;
     private readonly IOperationFactory _operationFactory;
-    private readonly StillImage _stillImage;
     private readonly IUpdateChecker _updateChecker;
     private readonly INotify _notify;
     private readonly ImageClipboard _imageClipboard;
     private readonly ImageListActions _imageListActions;
     private readonly DialogHelper _dialogHelper;
     private readonly DesktopImagesController _desktopImagesController;
-    private readonly IDesktopScanController _desktopScanController;
     private readonly DesktopFormProvider _desktopFormProvider;
     private readonly IScannedImagePrinter _scannedImagePrinter;
-    private readonly ISharedDeviceManager _sharedDeviceManager;
     private readonly ProcessCoordinator _processCoordinator;
     private readonly RecoveryManager _recoveryManager;
     private readonly EditWithController _editWithController;
@@ -48,13 +44,12 @@ public class DesktopController
     public DesktopController(ScanningContext scanningContext, UiImageList imageList,
         RecoveryStorageManager recoveryStorageManager, ThumbnailController thumbnailController,
         OperationProgress operationProgress, Naps2Config config, IOperationFactory operationFactory,
-        StillImage stillImage,
         IUpdateChecker updateChecker, INotify notify,
         ImageClipboard imageClipboard, ImageListActions imageListActions,
         DialogHelper dialogHelper,
-        DesktopImagesController desktopImagesController, IDesktopScanController desktopScanController,
+        DesktopImagesController desktopImagesController,
         DesktopFormProvider desktopFormProvider, IScannedImagePrinter scannedImagePrinter,
-        ISharedDeviceManager sharedDeviceManager, ProcessCoordinator processCoordinator,
+        ProcessCoordinator processCoordinator,
         RecoveryManager recoveryManager, EditWithController editWithController)
     {
         _scanningContext = scanningContext;
@@ -64,17 +59,14 @@ public class DesktopController
         _operationProgress = operationProgress;
         _config = config;
         _operationFactory = operationFactory;
-        _stillImage = stillImage;
         _updateChecker = updateChecker;
         _notify = notify;
         _imageClipboard = imageClipboard;
         _imageListActions = imageListActions;
         _dialogHelper = dialogHelper;
         _desktopImagesController = desktopImagesController;
-        _desktopScanController = desktopScanController;
         _desktopFormProvider = desktopFormProvider;
         _scannedImagePrinter = scannedImagePrinter;
-        _sharedDeviceManager = sharedDeviceManager;
         _processCoordinator = processCoordinator;
         _recoveryManager = recoveryManager;
         _editWithController = editWithController;
@@ -93,14 +85,12 @@ public class DesktopController
     {
         if (_initialized) return;
         _initialized = true;
-        _sharedDeviceManager.StartSharing();
         StartProcessCoordinator();
         ShowStartupMessages();
         ShowRecoveryPrompt();
         ImportFilesFromCommandLine();
         InitThumbnailRendering();
         _editWithController.LoadAppIcon().AssertNoAwait();
-        await RunStillImageEvents();
         SetFirstRunDate();
         ShowDonationOrReviewPrompt();
         ShowUpdatePrompt();
@@ -179,20 +169,10 @@ public class DesktopController
         }
     }
 
-    private async Task RunStillImageEvents()
-    {
-        // If NAPS2 was started by the scanner button, do the appropriate actions automatically
-        if (_stillImage.ShouldScan)
-        {
-            await _desktopScanController.ScanWithDevice(_stillImage.DeviceID!);
-        }
-    }
-
     public void Cleanup()
     {
         if (_suspended) return;
         _processCoordinator.KillServer();
-        _sharedDeviceManager.StopSharing();
         if (!SkipRecoveryCleanup && !_config.Get(c => c.KeepSession))
         {
             try
@@ -599,15 +579,13 @@ public class DesktopController
 
         public override Task<Empty> ScanWithDevice(ScanWithDeviceRequest request, ServerCallContext context)
         {
-            Invoker.Current.InvokeDispatch(async () =>
-                await controller._desktopScanController.ScanWithDevice(request.Device));
+            // Papel doesn't scan
             return Task.FromResult(new Empty());
         }
 
         public override Task<StopSharingServerResponse> StopSharingServer(StopSharingServerRequest request,
             ServerCallContext context)
         {
-            controller._sharedDeviceManager.InvokeSharingServerStopped();
             return Task.FromResult(new StopSharingServerResponse());
         }
     }

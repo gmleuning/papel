@@ -68,6 +68,31 @@ public class PapelSettings
 
     public double MarginMm { get; set; } = 3;
 
+    /// <summary>The program font. Only the CAD stroke fonts are offered.</summary>
+    public string FontFamily { get; set; } = "Hershey Roman Duplex";
+
+    /// <summary>How many boxes wide the Rote is.</summary>
+    public int RoteColumns { get; set; } = 2;
+
+    /// <summary>Side of one Rote box, in logical pixels.</summary>
+    public int RoteBoxSize { get; set; } = 76;
+
+    /// <summary>What goes in the Rote, in order (keys from the Rote catalog).</summary>
+    public List<string> RoteItems { get; set; } = DefaultRoteItems();
+
+    /// <summary>Show pages as spreads: back cover with front cover, then 2·3, 4·5 …</summary>
+    public bool Spreads { get; set; }
+
+    public static List<string> DefaultRoteItems() =>
+        ["open", "save", "ocr", "clean", "tools", "page", "reorder", "del", "clear", "zoomOut", "zoomIn", "spreads",
+            "settings"];
+
+    /// <summary>
+    /// Console commands that run on the open document when typed without a file: the pages are exported to a PDF
+    /// that becomes the first argument, and a PDF the command writes replaces the pages.
+    /// </summary>
+    public List<string> PageCommands { get; set; } = ["smallit", "repdf", "pdfpic", "onesize"];
+
     public List<PapelTool> Tools { get; set; } = DefaultTools();
 
     public static List<PapelTool> DefaultTools() =>

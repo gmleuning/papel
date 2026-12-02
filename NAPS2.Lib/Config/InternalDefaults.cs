@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using NAPS2.ImportExport;
 using NAPS2.ImportExport.Email;
 using NAPS2.ImportExport.Email.Oauth;
@@ -6,7 +6,6 @@ using NAPS2.ImportExport.Images;
 using NAPS2.Ocr;
 using NAPS2.Pdf;
 using NAPS2.Scan;
-using NAPS2.Scan.Batch;
 
 namespace NAPS2.Config;
 
@@ -131,16 +130,6 @@ public static class InternalDefaults
                 SmtpPassword = "",
                 SmtpPort = 0,
                 SmtpTls = false
-            },
-            BatchSettings = new BatchSettings
-            {
-                OutputType = BatchOutputType.Load,
-                SaveSeparator = SaveSeparator.FilePerPage,
-                ScanType = BatchScanType.Single,
-                SavePath = "",
-                ScanIntervalSeconds = 0,
-                ScanCount = 1,
-                ProfileDisplayName = ""
             },
             KeyboardShortcuts = new KeyboardShortcuts
             {

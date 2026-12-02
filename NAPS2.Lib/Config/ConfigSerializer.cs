@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using System.Linq.Expressions;
 using System.Text;
 using System.Xml;
@@ -234,10 +234,6 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         storage.Set(x => x.EmailSettings, c.EmailSettings);
         storage.Set(x => x.EmailSetup, c.EmailSetup);
         storage.Set(x => x.ThumbnailSize, c.ThumbnailSize);
-        if (c.LastBatchSettings != null)
-        {
-            storage.Set(x => x.BatchSettings, c.LastBatchSettings);
-        }
         storage.Set(x => x.DesktopToolStripDock, c.DesktopToolStripDock);
         if (c.KeyboardShortcuts != null)
         {

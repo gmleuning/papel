@@ -354,6 +354,15 @@ public class WinFormsEtoPlatform : EtoPlatform
 
         form.DpiChanged += (_, _) => (window as IFormBase)?.LayoutController.Invalidate();
 
+        // Papel: one CAD font and all caps throughout. Controls without their own font inherit the form's.
+        form.Font = NAPS2.WinForms.Blanco.Font(9.75f);
+        form.ForeColor = NAPS2.WinForms.Blanco.Ink;
+        form.Load += (_, _) =>
+        {
+            NAPS2.WinForms.Blanco.CapitalizeTree(form);
+            (window as IFormBase)?.LayoutController.Invalidate();
+        };
+
         // Hide the window until it's fully laid out and painted, as WinForms shows it first (and maximizes it after)
         bool shown = false;
         form.HandleCreated += (_, _) =>
@@ -509,8 +518,21 @@ public class WinFormsEtoPlatform : EtoPlatform
 
     public override void HandleKeyDown(Control control, Func<Keys, bool> handle)
     {
-        control.ToNative().KeyDown += (_, args) => args.Handled = handle(args.KeyData.ToEto());
+        control.ToNative().KeyDown += (_, args) =>
+        {
+            // Papel: while typing in a text field (e.g. the console), Del / Ctrl+A / Ctrl+V etc. belong to the field,
+            // not to the page list
+            if (IsTypingInTextField()) return;
+            args.Handled = handle(args.KeyData.ToEto());
+        };
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetFocus();
+
+    public static bool IsTypingInTextField() =>
+        WF.Control.FromChildHandle(GetFocus()) is WF.TextBoxBase or WF.ComboBox or WF.NumericUpDown
+            or WF.UpDownBase;
 
     public override void AttachMouseWheelEvent(Control control, EventHandler<MouseEventArgs> eventHandler)
     {

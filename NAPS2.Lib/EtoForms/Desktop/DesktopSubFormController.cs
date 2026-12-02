@@ -76,18 +76,6 @@ public class DesktopSubFormController : IDesktopSubFormController
         }
     }
 
-    public void ShowManualDuplexForm()
-    {
-        _formFactory.Create<ManualDuplexForm>().ShowModal();
-    }
-
-    public void ShowProfilesForm()
-    {
-        var form = _formFactory.Create<ProfilesForm>();
-        form.ImageCallback = _desktopImagesController.ReceiveScannedImage();
-        form.ShowModal();
-    }
-
     public void ShowOcrForm()
     {
         if (_tesseractLanguageManager.InstalledLanguages.Any())
@@ -102,19 +90,6 @@ public class DesktopSubFormController : IDesktopSubFormController
                 _formFactory.Create<OcrSetupForm>().ShowModal();
             }
         }
-    }
-
-    public void ShowBatchScanForm()
-    {
-        var form = _formFactory.Create<BatchScanForm>();
-        form.ImageCallback = _desktopImagesController.ReceiveScannedImage();
-        form.ShowModal();
-    }
-
-    public void ShowScannerSharingForm()
-    {
-        var form = _formFactory.Create<ScannerSharingForm>();
-        form.ShowModal();
     }
 
     public void ShowViewerForm()

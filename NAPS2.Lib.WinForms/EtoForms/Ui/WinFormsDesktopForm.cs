@@ -10,7 +10,6 @@ using NAPS2.EtoForms.Notifications;
 using NAPS2.EtoForms.Widgets;
 using NAPS2.EtoForms.WinForms;
 using NAPS2.Papel;
-using NAPS2.Scan;
 using NAPS2.WinForms;
 using WF = System.Windows.Forms;
 
@@ -31,7 +30,6 @@ public class WinFormsDesktopForm : DesktopForm
     private readonly Font _toolbarFont = Blanco.Font(10.5f);
     private readonly Font _wordmarkFont = Blanco.Font(13f);
     private readonly Font _menuFont = Blanco.Font(10f);
-    private readonly Font _zoomFont = Blanco.Font(15f);
     private WF.ToolStripLabel? _infoLabel;
 
     public WinFormsDesktopForm(
@@ -40,24 +38,21 @@ public class WinFormsDesktopForm : DesktopForm
         NotificationManager notificationManager,
         CultureHelper cultureHelper,
         ColorScheme colorScheme,
-        IProfileManager profileManager,
         UiImageList imageList,
         ThumbnailController thumbnailController,
         UiThumbnailProvider thumbnailProvider,
         DesktopController desktopController,
-        IDesktopScanController desktopScanController,
         ImageListActions imageListActions,
         ImageListViewBehavior imageListViewBehavior,
         DesktopFormProvider desktopFormProvider,
         IDesktopSubFormController desktopSubFormController,
         Lazy<DesktopCommands> commands,
-        Sidebar sidebar,
         IIconProvider iconProvider,
         EditWithController editWithController,
         PapelServices papel)
-        : base(config, keyboardShortcuts, notificationManager, cultureHelper, colorScheme, profileManager, imageList,
-            thumbnailController, thumbnailProvider, desktopController, desktopScanController, imageListActions,
-            imageListViewBehavior, desktopFormProvider, desktopSubFormController, commands, sidebar, iconProvider,
+        : base(config, keyboardShortcuts, notificationManager, cultureHelper, colorScheme, imageList,
+            thumbnailController, thumbnailProvider, desktopController, imageListActions,
+            imageListViewBehavior, desktopFormProvider, desktopSubFormController, commands, iconProvider,
             editWithController)
     {
         _papel = papel;
@@ -79,13 +74,20 @@ public class WinFormsDesktopForm : DesktopForm
     }
 
     private void OnImagesUpdated(object? sender, ImageListEventArgs e) =>
-        Invoker.Current.InvokeDispatch(UpdateInfoLabel);
+        Invoker.Current.InvokeDispatch(() =>
+        {
+            UpdateInfoLabel();
+            UpdateOpeningPage();
+        });
 
     private void UpdateInfoLabel()
     {
         // The base constructor builds the toolbar before this class's constructor has set its fields
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        if (_infoLabel == null || _uiImageList == null || _papel == null) return;
+        if (_uiImageList == null || _papel == null) return;
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        _header?.SetInfo(_uiImageList.Images.Count, _papel.Session.Title);
+        if (_infoLabel == null) return;
         int count = _uiImageList.Images.Count;
         var pages = count == 0 ? "" : count == 1 ? "1 page" : $"{count} pages";
         var title = _papel.Session.Title.Trim();
@@ -132,65 +134,183 @@ public class WinFormsDesktopForm : DesktopForm
 
         NativeListView.TabIndex = 7;
         NativeListView.BorderStyle = WF.BorderStyle.None;
+        if (NativeListView.ContextMenuStrip is { } contextMenu)
+        {
+            contextMenu.Renderer = _mainToolStrip.Renderer;
+            contextMenu.Font = _menuFont;
+            if (contextMenu is WF.ToolStripDropDownMenu dropDownMenu) dropDownMenu.ShowImageMargin = false;
+            Blanco.HookMenu(contextMenu);
+        }
+        PageListView.Spreads = PapelSettings.Current.Spreads;
+        RefreshRote();
+        UpdateInfoLabel();
+        UpdateOpeningPage();
     }
 
-    protected override LayoutElement GetControlButtons()
-    {
-        // Disabled buttons don't prevent click events from being sent to the listview below the button, so without this
-        // "mouse catcher" control you could e.g. spam click zoom out until it's maxed and then accidentally keep
-        // clicking and change the listview selection.
-        var back = _colorScheme.BackgroundColor.ToSD();
-        var mouseCatcher = new WF.Button
-        {
-            BackColor = back,
-            Size = new Size(64, 32),
-            FlatStyle = WF.FlatStyle.Flat,
-            TabStop = false
-        };
-        mouseCatcher.FlatAppearance.BorderSize = 0;
-        mouseCatcher.FlatAppearance.MouseOverBackColor = back;
-        mouseCatcher.FlatAppearance.MouseDownBackColor = back;
-        return L.Row(
-            GetSidebarButton(),
-            L.Overlay(
-                L.Row(mouseCatcher.ToEto().AlignTrailing()),
-                L.Row(
-                    TextButton("−", "Zoom out", Commands.ZoomOut).AlignTrailing(),
-                    TextButton("+", "Zoom in", Commands.ZoomIn).AlignTrailing())
-            )
-        );
-    }
-
-    /// <summary>A borderless button that is only a glyph: muted, darkening on hover.</summary>
-    private Eto.Forms.Control TextButton(string text, string name, Command command)
-    {
-        var back = _colorScheme.BackgroundColor.ToSD();
-        var fore = _colorScheme.ForegroundColor.ToSD();
-        var muted = Blanco.Muted(back, fore);
-        var button = new WF.Button
-        {
-            Text = text,
-            AccessibleName = name,
-            Font = _zoomFont,
-            ForeColor = muted,
-            BackColor = back,
-            FlatStyle = WF.FlatStyle.Flat,
-            Size = new Size(32, 32),
-            Cursor = WF.Cursors.Hand,
-            TabStop = false,
-            Enabled = command.Enabled
-        };
-        button.FlatAppearance.BorderSize = 0;
-        button.FlatAppearance.MouseOverBackColor = back;
-        button.FlatAppearance.MouseDownBackColor = back;
-        button.MouseEnter += (_, _) => button.ForeColor = fore;
-        button.MouseLeave += (_, _) => button.ForeColor = muted;
-        button.Click += (_, _) => command.Execute();
-        command.EnabledChanged += (_, _) => button.Enabled = command.Enabled;
-        return button.ToEto();
-    }
+    // Zoom lives in the Rote now
+    protected override LayoutElement GetControlButtons() => C.Filler();
 
     private WF.ListView NativeListView => ((WinFormsListView<UiImage>) _listView).NativeControl;
+
+    private WinFormsListView<UiImage> PageListView => (WinFormsListView<UiImage>) _listView;
+
+    // ---- The Rote, the header and the opening page ----
+
+    private RotePanel _rote = null!;
+    private PapelHeader _header = null!;
+    private OpeningPage _opening = null!;
+    private bool _openingDismissed;
+    private readonly Dictionary<Command, WF.ToolStripDropDownItem> _menuItems = new();
+    private readonly HashSet<Command> _watchedCommands = new();
+    private WF.ContextMenuStrip? _settingsMenu;
+
+    /// <summary>What a Rote key does: a plain command, or a command whose menu opens under the box.</summary>
+    private Command? RoteCommand(string key) => key switch
+    {
+        "new" => Commands.ClearAll,
+        "open" => Commands.Import,
+        "save" => Commands.SaveMenu,
+        "ocr" => Commands.Ocr,
+        "clean" => Commands.CleanTextMenu,
+        "tools" => Commands.ToolsMenu,
+        "page" => Commands.PageMenu,
+        "reorder" => Commands.ReorderMenu,
+        "del" => Commands.Delete,
+        "clear" => Commands.ClearAll,
+        "zoomOut" => Commands.ZoomOut,
+        "zoomIn" => Commands.ZoomIn,
+        "view" => Commands.ViewImage,
+        "draw" => Commands.Draw,
+        "editWith" => Commands.EditWithPick,
+        "rotLeft" => Commands.RotateLeft,
+        "rotRight" => Commands.RotateRight,
+        "flip" => Commands.Flip,
+        "deskew" => Commands.Deskew,
+        "crop" => Commands.Crop,
+        "split" => Commands.Split,
+        "combine" => Commands.Combine,
+        "bw" => Commands.BlackWhite,
+        "margins" => Commands.WhitenMargins,
+        "bright" => Commands.BrightCont,
+        "hue" => Commands.HueSat,
+        "sharpen" => Commands.Sharpen,
+        "correct" => Commands.DocumentCorrection,
+        "compress" => Commands.Compress,
+        "reset" => Commands.ResetImage,
+        "console" => Commands.ToggleConsole,
+        "undo" => Commands.Undo,
+        "redo" => Commands.Redo,
+        "selectAll" => Commands.SelectAll,
+        _ => null
+    };
+
+    private void RefreshRote()
+    {
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        if (_rote == null) return;
+        var settings = PapelSettings.Current;
+        var cells = new List<BoxCell>();
+        foreach (var key in settings.RoteItems.Where(RoteCatalog.Exists).Distinct())
+        {
+            var command = RoteCommand(key);
+            if (command != null && _watchedCommands.Add(command))
+            {
+                command.EnabledChanged += (_, _) => Invoker.Current.InvokeDispatch(RefreshRote);
+            }
+            cells.Add(new BoxCell
+            {
+                Key = key,
+                Text = RoteCatalog.Label(key),
+                Enabled = command?.Enabled ?? true,
+                On = key == "spreads" && settings.Spreads
+            });
+        }
+        _rote.ApplySettings();
+        _rote.SetCells(cells);
+    }
+
+    private void RoteClick(object? sender, BoxClickEventArgs e)
+    {
+        var below = new Point(e.ScreenBounds.Left, e.ScreenBounds.Bottom);
+        switch (e.Cell.Key)
+        {
+            case "spreads":
+                SetSpreads(!PapelSettings.Current.Spreads);
+                return;
+            case "settings":
+                ShowSettingsMenu(below);
+                return;
+        }
+        var command = RoteCommand(e.Cell.Key);
+        if (command == null) return;
+        if (_menuItems.TryGetValue(command, out var menuItem) && menuItem.HasDropDownItems)
+        {
+            menuItem.DropDown.Show(below);
+        }
+        else
+        {
+            command.Execute();
+        }
+    }
+
+    private void ShowSettingsMenu(Point location)
+    {
+        if (_settingsMenu == null)
+        {
+            _settingsMenu = new WF.ContextMenuStrip
+            {
+                Renderer = _mainToolStrip.Renderer,
+                Font = _menuFont,
+                ShowImageMargin = false,
+                Padding = new WF.Padding(0, 6, 0, 6)
+            };
+            _settingsMenu.Items.Add(new WF.ToolStripMenuItem("ROTE AND FONT…", null, (_, _) => ShowRoteSettings()));
+            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.Settings));
+            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.PdfSettings));
+            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.ImageSettings));
+            _settingsMenu.Items.Add(new WF.ToolStripSeparator());
+            _settingsMenu.Items.Add(ApplyCommand(new WF.ToolStripMenuItem(), Commands.About));
+        }
+        _settingsMenu.Show(location);
+    }
+
+    private void ShowRoteSettings()
+    {
+        using var form = new RoteSettingsForm(RefreshRote);
+        form.ShowDialog(_form);
+        if (form.FontWasChanged)
+        {
+            // Every font in the window was made from the old family, so rebuild the window
+            Blanco.ResetFamily();
+            SetCulture(Config.Get(c => c.Culture) ?? "en");
+        }
+    }
+
+    private void SetSpreads(bool spreads)
+    {
+        if (PapelSettings.Current.Spreads != spreads)
+        {
+            PapelSettings.Current.Spreads = spreads;
+            PapelSettings.Current.Save();
+        }
+        PageListView.Spreads = spreads;
+        RefreshRote();
+    }
+
+    private void UpdateOpeningPage()
+    {
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        if (_opening == null) return;
+        bool empty = _uiImageList.Images.Count == 0;
+        if (!empty) _openingDismissed = false;
+        bool show = empty && !_openingDismissed;
+        if (_opening.Visible != show)
+        {
+            _opening.Visible = show;
+            if (show) _opening.BringToFront();
+            else NativeListView.Focus();
+        }
+    }
 
     protected override void CreateToolbarsAndMenus()
     {
@@ -300,6 +420,8 @@ public class WinFormsDesktopForm : DesktopForm
                 SyncToolStripLocation(_mainToolStrip, c => c.DesktopToolStripDock);
             };
             PlaceToolbars();
+            // The Rote replaces the toolbar; the strip stays (hidden) as the owner of the menus
+            _mainToolStrip.Visible = false;
             _profilesToolStrip.ParentChanged += (_, _) =>
             {
                 LayoutController.Invalidate();
@@ -331,11 +453,6 @@ public class WinFormsDesktopForm : DesktopForm
         }
     }
 
-    protected override void UpdateProfilesToolbar()
-    {
-        // Papel: no scan profiles
-    }
-
     protected override void BuildLayout()
     {
         base.BuildLayout();
@@ -356,12 +473,38 @@ public class WinFormsDesktopForm : DesktopForm
         };
         _consoleSplit.Panel1.BackColor = _colorScheme.BackgroundColor.ToSD();
         _consoleSplit.Panel1.Controls.Add(wfContent);
+        // Added after the fill so it docks first, above the pages
+        _header = new PapelHeader();
+        _header.TitleClick += (_, _) => Commands.BookInfo.Execute();
+        _consoleSplit.Panel1.Controls.Add(_header);
         _consoleSplit.SplitterMoved += (_, _) =>
         {
             if (_consoleSplit.Panel2Collapsed) return;
             PapelSettings.Current.ConsoleHeight = _consoleSplit.Height - _consoleSplit.SplitterDistance;
         };
         _container.ContentPanel.Controls.Add(_consoleSplit);
+        _consoleSplit.SizeChanged += (_, _) =>
+        {
+            if (!_consoleSplit.Panel2Collapsed && _consoleSplit.Panel2.Height < MinConsoleHeight) ApplyConsoleHeight();
+        };
+
+        // The Rote runs the full height on the right
+        _rote = new RotePanel { Dock = WF.DockStyle.Right };
+        _rote.CellClick += RoteClick;
+        _container.ContentPanel.Controls.Add(_rote);
+
+        // The opening page covers everything until there are pages (or NEW is pressed)
+        _opening = new OpeningPage { Visible = false, Dock = WF.DockStyle.None };
+        _container.ContentPanel.Resize += (_, _) => _opening.Bounds = _container.ContentPanel.ClientRectangle;
+        _opening.NewClick += (_, _) =>
+        {
+            _openingDismissed = true;
+            UpdateOpeningPage();
+        };
+        _opening.OpenClick += (_, _) => Commands.Import.Execute();
+        _container.ContentPanel.Controls.Add(_opening);
+        _opening.Bounds = _container.ContentPanel.ClientRectangle;
+        _opening.BringToFront();
     }
 
     protected override void OnShown(EventArgs e)
@@ -390,7 +533,7 @@ public class WinFormsDesktopForm : DesktopForm
             if (_consoleView == null)
             {
                 _consoleView = new PapelConsoleView(_papel.Shell, _papel.Tools.ExportToVariable,
-                    _colorScheme.BackgroundColor.ToSD(), _colorScheme.ForegroundColor.ToSD(),
+                    _papel.Tools.RunConsoleCommand, _colorScheme.BackgroundColor.ToSD(), _colorScheme.ForegroundColor.ToSD(),
                     () => SetConsoleVisible(false, false))
                 {
                     Dock = WF.DockStyle.Fill
@@ -398,9 +541,10 @@ public class WinFormsDesktopForm : DesktopForm
                 _consoleSplit.Panel2.Controls.Add(_consoleView);
             }
             _consoleSplit.Panel2Collapsed = false;
-            var height = Math.Clamp(PapelSettings.Current.ConsoleHeight, 80,
-                Math.Max(80, _consoleSplit.Height - 120));
-            _consoleSplit.SplitterDistance = Math.Max(0, _consoleSplit.Height - height - _consoleSplit.SplitterWidth);
+            ApplyConsoleHeight();
+            // The opening page would otherwise sit over the console
+            _openingDismissed = true;
+            UpdateOpeningPage();
             if (focus) _consoleView.FocusInput();
         }
         else
@@ -415,18 +559,28 @@ public class WinFormsDesktopForm : DesktopForm
         }
     }
 
+    private int MinConsoleHeight => (int) Math.Round(160 * _form.DeviceDpi / 96f);
+
+    private void ApplyConsoleHeight()
+    {
+        if (_consoleSplit.Panel2Collapsed) return;
+        int total = _consoleSplit.Height;
+        // Before the window has its real size, leave it to the resize handler
+        if (total < 2 * MinConsoleHeight) return;
+        var height = Math.Clamp(Math.Max(PapelSettings.Current.ConsoleHeight, MinConsoleHeight), MinConsoleHeight,
+            total - MinConsoleHeight);
+        _consoleSplit.SplitterDistance = Math.Max(0, total - height - _consoleSplit.SplitterWidth);
+    }
+
     protected override void SetThumbnailSpacing(int thumbnailSize, float scale)
     {
-        const int MIN_PADDING = 24;
-        const int MAX_PADDING = 104;
+        // Compact: just enough air for the selection frame between pages
+        const int MIN_PADDING = 14;
+        const int MAX_PADDING = 30;
         // Linearly scale the padding with the thumbnail size
         int padding = MIN_PADDING + (MAX_PADDING - MIN_PADDING) * (thumbnailSize - ThumbnailSizes.MIN_SIZE) /
             (ThumbnailSizes.MAX_SIZE - ThumbnailSizes.MIN_SIZE);
-        int hSpacing = thumbnailSize + padding;
-        int vSpacing = thumbnailSize + padding * 2;
-        WinFormsHacks.SetListSpacing(NativeListView,
-            (int) Math.Round(hSpacing * scale),
-            (int) Math.Round(vSpacing * scale));
+        PageListView.SetPageSpacing((int) Math.Round(thumbnailSize * scale), (int) Math.Round(padding * scale));
     }
 
     protected override void CreateToolbarButton(Command command)
@@ -451,6 +605,7 @@ public class WinFormsDesktopForm : DesktopForm
         _mainToolStrip.Items.Add(item);
         menu.Handle(subItems => SetUpMenu(item, subItems));
         _menuButtons[menuType] = item;
+        _menuItems[command] = item;
     }
 
     private void SetUpMenu(WF.ToolStripDropDownItem item, List<MenuProvider.Item> subItems)
@@ -505,6 +660,7 @@ public class WinFormsDesktopForm : DesktopForm
         ApplyCommand(item, command);
         _mainToolStrip.Items.Add(item);
         menu.Handle(subItems => SetUpMenu(item, subItems));
+        _menuItems[command] = item;
     }
 
     protected override void CreateToolbarStackedButtons(Command command1, Command command2)
@@ -517,7 +673,8 @@ public class WinFormsDesktopForm : DesktopForm
     private WF.ToolStripItem ApplyCommand(WF.ToolStripItem item, Command command)
     {
         // Blanco: text only, no icons anywhere
-        void SetItemText() => item.Text = item is WF.ToolStripMenuItem ? command.MenuText : command.ToolBarText;
+        void SetItemText() =>
+            item.Text = Blanco.Caps(item is WF.ToolStripMenuItem ? command.MenuText : command.ToolBarText);
         SetItemText();
         if (command is ActionCommand actionCommand)
         {
@@ -553,7 +710,24 @@ public class WinFormsDesktopForm : DesktopForm
 
     public override void ShowToolbarMenu(DesktopToolbarMenuType menuType)
     {
-        _menuButtons.Get(menuType)?.ShowDropDown();
+        if (_menuButtons.Get(menuType) is not { } item) return;
+        // Open it under its Rote box if it has one, otherwise at the pointer
+        var key = _menuItems.FirstOrDefault(x => x.Value == item).Key is { } command
+            ? PapelSettings.Current.RoteItems.FirstOrDefault(k => RoteCommand(k) == command)
+            : null;
+        var cellIndex = key == null ? -1 : _rote.Grid.Cells.ToList().FindIndex(c => c.Key == key);
+        if (cellIndex >= 0)
+        {
+            var grid = _rote.Grid;
+            float scale = grid.DeviceDpi / 96f;
+            int w = (int) Math.Round(grid.CellWidth * scale), h = (int) Math.Round(grid.CellHeight * scale);
+            var local = new Point(cellIndex % grid.Columns * w, (cellIndex / grid.Columns + 1) * h);
+            item.DropDown.Show(grid.PointToScreen(local));
+        }
+        else
+        {
+            item.DropDown.Show(WF.Cursor.Position);
+        }
     }
 
     private void SetDock(WF.ToolStrip toolStrip, DockStyle dock)

@@ -3,7 +3,6 @@ using Eto.Forms;
 using NAPS2.Dependencies;
 using NAPS2.EtoForms.Layout;
 using NAPS2.Scan;
-using NAPS2.TestScenarios;
 
 namespace NAPS2.EtoForms.Ui;
 
@@ -53,7 +52,6 @@ public class DownloadProgressForm : EtoDialogBase
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        if (TestScenarioFlags.SkipFormWork) return;
         Controller.StartDownloadsAsync().AssertNoAwait();
     }
 
