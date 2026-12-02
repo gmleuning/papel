@@ -43,13 +43,6 @@ internal class GeneralSettingsPanel : SettingsPanel
                         )
                         : C.None(),
                     PlatformCompat.System.SupportsShowPageNumbers ? _showPageNumbers : C.None(),
-                    _scanChangesDefaultProfile,
-                    PlatformCompat.System.SupportsButtonActions
-                        ? L.Row(
-                            C.Label(UiStrings.ScanButtonDefaultAction).AlignCenter().Padding(right: 20),
-                            _scanButtonDefaultAction
-                        ).Aligned()
-                        : C.None(),
                     PlatformCompat.System.SupportsButtonActions
                         ? L.Row(
                             C.Label(UiStrings.SaveButtonDefaultAction).AlignCenter().Padding(right: 20),

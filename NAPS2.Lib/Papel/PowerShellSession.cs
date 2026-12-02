@@ -114,7 +114,7 @@ public class PowerShellSession : IDisposable
             "function papel-import([Parameter(Mandatory)][string]$Path) { " +
             "foreach ($p in (Resolve-Path -Path $Path)) { Write-Output ('" + ImportMarker + "' + $p.ProviderPath) } }",
             "if (Test-Path -LiteralPath $PROFILE) { try { . $PROFILE } catch { Write-Error $_ } }",
-            "Write-Output '[ready - type commands below; $pdf is set when you run a tool or press Pages -> $pdf]'"));
+            "Write-Output '[ready - smallit, repdf, pdfpic, onesize run on the open pages when typed without a file; {pdf} in any command is the open document]'"));
     }
 
     private static string FindPowerShell()
@@ -206,6 +206,9 @@ public class PowerShellSession : IDisposable
         WriteRaw($"${name} = {Quote(value)}");
         Add(new ConsoleLine($"[${name} = {value}]", ConsoleLineKind.Info));
     }
+
+    /// <summary>Shows a line in the console without sending anything to PowerShell.</summary>
+    public void Echo(string text, ConsoleLineKind kind = ConsoleLineKind.Info) => Add(new ConsoleLine(text, kind));
 
     public static string Quote(string value) => "'" + value.Replace("'", "''") + "'";
 

@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+using NAPS2.Papel;
 
 namespace NAPS2.WinForms;
 
@@ -10,43 +11,223 @@ namespace NAPS2.WinForms;
 /// </summary>
 public static class Blanco
 {
-    // AVHershey is an outline (filled) rendering of the Hershey CAD fonts, so it draws through GDI like any other font.
-    // Single-line "Hershey Roman Simplex" builds have zero-area glyphs and render invisibly, so they're a last resort.
-    private static readonly string[] FamilyPreference =
-        ["AVHershey Simplex", "AVHershey Duplex", "Hershey Roman Simplex"];
+    // Papel palette
+    public static readonly Color Ink = Color.FromArgb(0x1E, 0x1A, 0x16);
+    public static readonly Color Timber = Color.FromArgb(0x66, 0x5B, 0x4E);
+    public static readonly Color Lattice = Color.FromArgb(0x9E, 0x86, 0x64);
+    public static readonly Color Sand = Color.FromArgb(0xC9, 0xAF, 0x8C);
+    public static readonly Color Cover = Color.FromArgb(0xDC, 0xCA, 0xB2);
+    public static readonly Color Seal = Color.FromArgb(0xB4, 0x44, 0x2C);
+    public static readonly Color PageWhite = Color.White;
+    /// <summary>The off-white of a box at rest (Rote, settings).</summary>
+    public static readonly Color BoxWhite = Color.FromArgb(0xFB, 0xF8, 0xF1);
+
+    /// <summary>The CAD fonts the program may be set in.</summary>
+    public static readonly string[] CadFamilies =
+    [
+        "Hershey Roman Simplex", "Hershey Roman Duplex", "Hershey Roman Complex", "Hershey Roman Triplex",
+        "Hershey Italic Complex", "Hershey Italic Triplex", "Open Gorton"
+    ];
+
+    public const string DEFAULT_FAMILY = "Hershey Roman Duplex";
+    public const string GORTON_FAMILY = "Open Gorton";
+
+    // Outline (filled) Hershey builds. The single-line builds have zero-area glyphs and render invisibly.
+    private static readonly string[] FallbackFamilies = [DEFAULT_FAMILY, "AVHershey Duplex", "AVHershey Simplex"];
 
     private const string FALLBACK_FAMILY = "Segoe UI";
 
-    private static readonly Lazy<string> FamilyName = new(FindFamily);
+    private static readonly PrivateFontCollection PrivateFonts = new();
+    private static readonly object FontLock = new();
+    private static HashSet<string>? _available;
+    private static string? _family;
 
-    /// <summary>The Hershey family in use, or the fallback if none is installed.</summary>
-    public static string Family => FamilyName.Value;
-
-    public static bool HasHershey => Family != FALLBACK_FAMILY;
-
-    private static string FindFamily()
+    /// <summary>The font family in use: the one picked in settings, or the fallback if it can't be found.</summary>
+    public static string Family
     {
-        try
+        get
         {
-            using var installed = new InstalledFontCollection();
-            var names = installed.Families.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            return FamilyPreference.FirstOrDefault(names.Contains) ?? FALLBACK_FAMILY;
-        }
-        catch (Exception)
-        {
-            return FALLBACK_FAMILY;
+            lock (FontLock)
+            {
+                if (_family != null) return _family;
+                var available = Available();
+                var wanted = PapelSettings.Current.FontFamily;
+                _family = new[] { wanted }.Concat(FallbackFamilies).FirstOrDefault(available.Contains)
+                          ?? FALLBACK_FAMILY;
+                return _family;
+            }
         }
     }
 
-    public static Font Font(float sizeInPoints, FontStyle style = FontStyle.Regular)
+    public static bool HasHershey => Family != FALLBACK_FAMILY;
+
+    /// <summary>Forget the chosen family so the next font picks up a changed setting.</summary>
+    public static void ResetFamily()
     {
-        using var family = new FontFamily(Family);
+        lock (FontLock) _family = null;
+    }
+
+    public static bool IsAvailable(string family)
+    {
+        lock (FontLock) return Available().Contains(family);
+    }
+
+    private static HashSet<string> Available()
+    {
+        if (_available != null) return _available;
+        _available = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            LoadBundledFonts();
+            foreach (var f in PrivateFonts.Families) _available.Add(f.Name);
+            using var installed = new InstalledFontCollection();
+            foreach (var f in installed.Families) _available.Add(f.Name);
+        }
+        catch (Exception ex)
+        {
+            Log.ErrorException("Could not list fonts", ex);
+        }
+        return _available;
+    }
+
+    // The Hershey TTFs ship inside the assembly so the look doesn't depend on what's installed.
+    private static void LoadBundledFonts()
+    {
+        var assembly = typeof(Blanco).Assembly;
+        foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith("papel.font.")))
+        {
+            using var stream = assembly.GetManifestResourceStream(name);
+            if (stream == null) continue;
+            var data = new byte[stream.Length];
+            stream.ReadExactly(data);
+            var ptr = System.Runtime.InteropServices.Marshal.AllocCoTaskMem(data.Length);
+            System.Runtime.InteropServices.Marshal.Copy(data, 0, ptr, data.Length);
+            // GDI+ (DrawString, Font objects) and GDI (TextRenderer) each need to be told about the font.
+            // The memory is kept for the life of the process, as both keep pointing at it.
+            PrivateFonts.AddMemoryFont(ptr, data.Length);
+            uint count = 0;
+            AddFontMemResourceEx(ptr, (uint) data.Length, IntPtr.Zero, ref count);
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+    private static extern IntPtr AddFontMemResourceEx(IntPtr pbFont, uint cbFont, IntPtr pdv, ref uint pcFonts);
+
+    private static FontFamily GetFamily(string name)
+    {
+        lock (FontLock)
+        {
+            Available();
+            var bundled = PrivateFonts.Families.FirstOrDefault(f =>
+                string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
+            return bundled ?? new FontFamily(name);
+        }
+    }
+
+    public static Font Font(float sizeInPoints, FontStyle style = FontStyle.Regular) =>
+        FontOf(Family, sizeInPoints, style);
+
+    /// <summary>A font in a specific family (e.g. Open Gorton), falling back to the program font.</summary>
+    public static Font FontOf(string familyName, float sizeInPoints, FontStyle style = FontStyle.Regular)
+    {
+        if (!IsAvailable(familyName)) familyName = Family;
+        var family = GetFamily(familyName);
         if (!family.IsStyleAvailable(style))
         {
             style = new[] { FontStyle.Regular, FontStyle.Bold, FontStyle.Italic }
                 .FirstOrDefault(family.IsStyleAvailable, FontStyle.Regular);
         }
         return new Font(family, sizeInPoints, style, GraphicsUnit.Point);
+    }
+
+    /// <summary>All caps, throughout the program.</summary>
+    public static string Caps(string? text) =>
+        string.IsNullOrEmpty(text) ? "" : text.ToUpper(System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>
+    /// Sets every caption in the form (labels, buttons, check boxes, group boxes, tabs, menus) in capitals, now and
+    /// whenever it changes. Text the user types or edits is left alone.
+    /// </summary>
+    public static void CapitalizeTree(Control root)
+    {
+        Capitalize(root);
+        if (root is Form form) KeepCaps(form);
+    }
+
+    private static void Capitalize(Control c)
+    {
+        if (c.Tag is string tag && tag == NO_CAPS_TAG) return;
+        bool caption = c is Label or ButtonBase or GroupBox or TabPage;
+        if (caption) KeepCaps(c);
+        if (c is ToolStrip strip) CapitalizeItems(strip.Items);
+        if (c.ContextMenuStrip is { } menu) HookMenu(menu);
+        foreach (Control child in c.Controls) Capitalize(child);
+        if (c is not (TextBoxBase or ComboBox or NumericUpDown or ListView or ListBox))
+        {
+            if (!IsHooked(c, "added"))
+            {
+                c.ControlAdded += (_, e) => { if (e.Control != null) Capitalize(e.Control); };
+            }
+        }
+    }
+
+    /// <summary>Tag a control with this to keep its text as typed.</summary>
+    public const string NO_CAPS_TAG = "papel-no-caps";
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, HashSet<string>> Hooks = new();
+
+    private static bool IsHooked(object o, string what)
+    {
+        var set = Hooks.GetOrCreateValue(o);
+        return !set.Add(what);
+    }
+
+    private static void KeepCaps(Control c)
+    {
+        Apply();
+        if (!IsHooked(c, "text")) c.TextChanged += (_, _) => Apply();
+
+        void Apply()
+        {
+            var caps = Caps(c.Text);
+            if (caps != c.Text) c.Text = caps;
+        }
+    }
+
+    public static void HookMenu(ToolStripDropDown menu)
+    {
+        if (IsHooked(menu, "menu")) return;
+        menu.Opening += (_, _) => CapitalizeItems(menu.Items);
+        CapitalizeItems(menu.Items);
+    }
+
+    public static void CapitalizeItems(ToolStripItemCollection items)
+    {
+        foreach (ToolStripItem item in items)
+        {
+            var caps = Caps(item.Text);
+            if (caps != item.Text) item.Text = caps;
+            if (!IsHooked(item, "text"))
+            {
+                item.TextChanged += (_, _) =>
+                {
+                    var c = Caps(item.Text);
+                    if (c != item.Text) item.Text = c;
+                };
+            }
+            if (item is ToolStripDropDownItem { HasDropDownItems: true } dd) HookMenu(dd.DropDown);
+        }
+    }
+
+    /// <summary>A straight ink line with the slightest soft edge.</summary>
+    public static void SoftLine(Graphics g, Color color, float x1, float y1, float x2, float y2, float width = 1f)
+    {
+        var old = g.SmoothingMode;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using (var halo = new Pen(Color.FromArgb(70, color), width + 1.2f)) g.DrawLine(halo, x1, y1, x2, y2);
+        g.SmoothingMode = old;
+        using var pen = new Pen(color, width);
+        g.DrawLine(pen, x1, y1, x2, y2);
     }
 
     /// <summary>Linear mix from <paramref name="back"/> (t = 0) to <paramref name="fore"/> (t = 1).</summary>

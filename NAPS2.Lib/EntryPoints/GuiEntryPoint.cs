@@ -1,12 +1,9 @@
-﻿using Autofac;
+using Autofac;
 using NAPS2.EtoForms;
 using NAPS2.EtoForms.Ui;
 using NAPS2.Modules;
 using NAPS2.Remoting.Worker;
 using NAPS2.Scan;
-#if TEST_SCENARIOS
-using NAPS2.TestScenarios;
-#endif
 
 namespace NAPS2.EntryPoints;
 
@@ -19,16 +16,9 @@ public static class GuiEntryPoint
     {
         EtoPlatform.Current.StartPreloading();
 
-#if TEST_SCENARIOS
-        var testScenarioModule = TestScenarioModule.CreateFromEnvironment();
-#endif
-
         // Initialize Autofac (the DI framework)
         var container = AutoFacHelper.FromModules(
             new CommonModule(), imageModule, platformModule, new GuiModule(), new RecoveryModule(), new StaticInitModule()
-#if TEST_SCENARIOS
-            , testScenarioModule
-#endif
         );
 
         Paths.ClearTemp();
@@ -55,9 +45,6 @@ public static class GuiEntryPoint
         var formFactory = container.Resolve<IFormFactory>();
         var desktop = formFactory.Create<DesktopForm>();
         EtoPlatform.Current.AttachFirstDrawnEvent(desktop, (_, _) => workerFactory.StartSpareWorkers(scanningContext));
-#if TEST_SCENARIOS
-        testScenarioModule?.Attach(container, desktop);
-#endif
 
         application.Run(desktop);
         return 0;

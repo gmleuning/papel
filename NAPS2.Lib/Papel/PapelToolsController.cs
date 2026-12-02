@@ -126,6 +126,123 @@ public class PapelToolsController
         _shell.SetVariable("pdf", path);
     }
 
+    /// <summary>
+    /// Runs a line typed into the console. A page command (smallit, repdf, pdfpic, onesize … see papel.json) typed
+    /// without a file runs on the open document: the pages are exported to a temp PDF that is passed as the first
+    /// argument, and a PDF the command writes (or changes in place) replaces the pages, undoably. Other output files
+    /// (e.g. pdfpic's images) are listed and their folder opened. {pdf} anywhere in any command is replaced by the
+    /// exported document too.
+    /// </summary>
+    public async Task RunConsoleCommand(string command)
+    {
+        var trimmed = command.Trim();
+        var name = trimmed.Split((char[]) [' ', '\t'], 2)[0];
+        bool hasPlaceholder = trimmed.Contains("{pdf}");
+        bool isPageCommand = PapelSettings.Current.PageCommands.Contains(name, StringComparer.OrdinalIgnoreCase) &&
+                             !HasFileArgument(trimmed.Substring(name.Length));
+        if ((!hasPlaceholder && !isPageCommand) || _imageList.Images.Count == 0)
+        {
+            _shell.Run(command);
+            return;
+        }
+        if (_shell.IsBusy)
+        {
+            _shell.Echo("[papel: PowerShell is still busy with the previous command]", ConsoleLineKind.Error);
+            return;
+        }
+        var targets = _imageList.Images.ToList();
+        var progress = new PapelProgress(_notificationManager, $"{name}: exporting {targets.Count} page(s)…");
+        try
+        {
+            var dir = Path.Combine(Paths.Temp, "papel_" + Guid.NewGuid().ToString("N")[..8]);
+            Directory.CreateDirectory(dir);
+            var inPath = Path.Combine(dir, GetBaseName() + ".pdf");
+            _shell.Echo($"[papel: exporting {targets.Count} page(s) to {inPath}]", ConsoleLineKind.Info);
+            using (var images = targets.Select(x => x.GetClonedImage()).ToDisposableList())
+            {
+                await new PdfExporter(_scanningContext).Export(inPath, images, new PdfExportParams(),
+                    OcrParams.Empty, progress.Handler);
+            }
+            var quoted = PowerShellSession.Quote(inPath);
+            var line = hasPlaceholder
+                ? trimmed.Replace("'{pdf}'", quoted).Replace("\"{pdf}\"", quoted).Replace("{pdf}", quoted)
+                : name + " " + quoted + trimmed.Substring(name.Length);
+            var before = Snapshot(dir);
+            progress.Update($"{name}: running…");
+            _shell.SetVariable("pdf", inPath);
+            await _shell.RunAndWait(line);
+
+            var changed = Snapshot(dir)
+                .Where(x => !before.TryGetValue(x.Key, out var t) || t != x.Value)
+                .OrderByDescending(x => x.Value)
+                .Select(x => x.Key)
+                .ToList();
+            var resultPdf = changed.FirstOrDefault(x =>
+                                x.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) && x != inPath)
+                            ?? changed.FirstOrDefault(x => x == inPath);
+            if (resultPdf != null)
+            {
+                progress.Update($"{name}: importing result…");
+                await ReplacePages(targets, resultPdf);
+                _shell.SetVariable("out", resultPdf);
+                _shell.Echo($"[papel: pages replaced with {Path.GetFileName(resultPdf)} - Ctrl+Z to undo]",
+                    ConsoleLineKind.Info);
+            }
+            else if (changed.Count > 0)
+            {
+                var folder = Path.GetDirectoryName(changed[0])!;
+                _shell.SetVariable("out", folder);
+                _shell.Echo($"[papel: {changed.Count} file(s) written to {folder}]", ConsoleLineKind.Info);
+                Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true });
+            }
+            else
+            {
+                _shell.Echo($"[papel: {name} wrote nothing - the pages are unchanged]", ConsoleLineKind.Info);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            _shell.Echo($"[papel: {name} was stopped]", ConsoleLineKind.Error);
+        }
+        catch (Exception ex)
+        {
+            Log.ErrorException($"Console command {name} failed", ex);
+            _shell.Echo($"[papel: {name} failed: {ex.Message}]", ConsoleLineKind.Error);
+        }
+        finally
+        {
+            progress.Close();
+        }
+    }
+
+    private static Dictionary<string, DateTime> Snapshot(string dir) =>
+        Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)
+            .ToDictionary(x => x, File.GetLastWriteTimeUtc, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether the arguments already name a file (a path, a file name with an extension, or a variable).</summary>
+    private static bool HasFileArgument(string args)
+    {
+        var tokens = System.Text.RegularExpressions.Regex.Matches(args, @"'[^']*'|""[^""]*""|\S+")
+            .Select(m => m.Value.Trim('\'', '"'))
+            .ToList();
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            var t = tokens[i];
+            if (t.StartsWith('-'))
+            {
+                // A switch's value (-Optimize 2, -Out jpg) is not a file
+                if (i + 1 < tokens.Count && !tokens[i + 1].StartsWith('-') && !LooksLikeFile(tokens[i + 1])) i++;
+                continue;
+            }
+            if (LooksLikeFile(t)) return true;
+        }
+        return false;
+
+        static bool LooksLikeFile(string t) =>
+            t.StartsWith('$') || t.Contains('\\') || t.Contains('/') ||
+            System.Text.RegularExpressions.Regex.IsMatch(t, @"\.[A-Za-z0-9]{2,5}$");
+    }
+
     private List<UiImage> GetTargets(bool selectedOnly) =>
         selectedOnly && _imageList.Selection.Any()
             ? _imageList.Images.Where(_imageList.Selection.Contains).ToList()

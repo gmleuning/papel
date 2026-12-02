@@ -6,7 +6,6 @@ namespace NAPS2.EtoForms.Ui;
 public class DesktopCommands : IDisposable
 {
     private readonly DesktopController _desktopController;
-    private readonly DesktopScanController _desktopScanController;
     private readonly IDesktopSubFormController _desktopSubFormController;
     private readonly UiImageList _imageList;
     private readonly ImageListActions _imageListActions;
@@ -15,18 +14,16 @@ public class DesktopCommands : IDisposable
     private readonly Naps2Config _config;
     private readonly DesktopFormProvider _desktopFormProvider;
     private readonly EditWithController _editWithController;
-    private readonly IProfileManager _profileManager;
     private readonly PapelServices _papel;
 
-    public DesktopCommands(DesktopController desktopController, DesktopScanController desktopScanController,
+    public DesktopCommands(DesktopController desktopController,
         IDesktopSubFormController desktopSubFormController, UiImageList imageList, ImageListActions imageListActions,
         ThumbnailController thumbnailController, IIconProvider iconProvider, Naps2Config config,
         DesktopFormProvider desktopFormProvider, EditWithController editWithController,
-        IProfileManager profileManager, PapelServices papel)
+        PapelServices papel)
     {
         _papel = papel;
         _desktopController = desktopController;
-        _desktopScanController = desktopScanController;
         _desktopSubFormController = desktopSubFormController;
         _imageList = imageList;
         _imageListActions = imageListActions;
@@ -35,34 +32,8 @@ public class DesktopCommands : IDisposable
         _config = config;
         _desktopFormProvider = desktopFormProvider;
         _editWithController = editWithController;
-        _profileManager = profileManager;
 
 
-        Scan = new ActionCommand(desktopScanController.ScanDefault)
-        {
-            Text = UiStrings.Scan,
-            IconName = "control_play_blue"
-        };
-        NewProfile = new ActionCommand(desktopScanController.ScanWithNewProfile)
-        {
-            Text = UiStrings.NewProfile,
-            IconName = "add"
-        };
-        BatchScan = new ActionCommand(desktopSubFormController.ShowBatchScanForm)
-        {
-            Text = UiStrings.BatchScan,
-            IconName = "application_cascade"
-        };
-        ScannerSharing = new ActionCommand(desktopSubFormController.ShowScannerSharingForm)
-        {
-            Text = UiStrings.ScannerSharing,
-            IconName = "wireless"
-        };
-        Profiles = new ActionCommand(desktopSubFormController.ShowProfilesForm)
-        {
-            Text = UiStrings.Profiles,
-            IconName = "blueprints"
-        };
         Ocr = new ActionCommand(desktopSubFormController.ShowOcrForm)
         {
             Text = UiStrings.Ocr,
@@ -263,26 +234,6 @@ public class DesktopCommands : IDisposable
         {
             Text = UiStrings.AltDeinterleave
         };
-        ManualDuplex = new ActionCommand(() =>
-        {
-            if (_config.Get(c => c.ManualDuplexSettings.AlwaysShowPreview))
-            {
-                desktopSubFormController.ShowManualDuplexForm();
-            }
-            else
-            {
-                imageListActions.ManualDuplex();
-            }
-        })
-        {
-            Text = UiStrings.ManualDuplex,
-            IconName = "column_double"
-        };
-        ManualDuplexPreview = new ActionCommand(desktopSubFormController.ShowManualDuplexForm)
-        {
-            Text = UiStrings.ManualDuplexPreview,
-            IconName = "column_double"
-        };
         ReverseMenu = new ActionCommand
         {
             Text = UiStrings.Reverse
@@ -358,11 +309,6 @@ public class DesktopCommands : IDisposable
         {
             Text = UiStrings.Redo,
             IconName = "redo"
-        };
-        ToggleSidebar = new ActionCommand(() => _desktopFormProvider.DesktopForm.ToggleSidebar())
-        {
-            Text = UiStrings.ToggleSidebar,
-            IconName = "application_side_list"
         };
 
         // ---- Papel additions ----
@@ -458,7 +404,6 @@ public class DesktopCommands : IDisposable
         _imageList.ImagesUpdated += ImagesChanged;
         _imageList.ImagesThumbnailInvalidated += ImagesChanged;
         _thumbnailController.ThumbnailSizeChanged += StateChanged;
-        _profileManager.ProfilesUpdated += StateChanged;
         UpdateState();
     }
 
@@ -497,7 +442,6 @@ public class DesktopCommands : IDisposable
         // TODO: Set undo/redo text here (e.g. "Undo Brightness/Contrast" instead of just "Undo")
         ZoomIn.Enabled = images.Any() && _thumbnailController.VisibleSize < ThumbnailSizes.MAX_SIZE;
         ZoomOut.Enabled = images.Any() && _thumbnailController.VisibleSize > ThumbnailSizes.MIN_SIZE;
-        NewProfile.Enabled = !(_config.Get(c => c.NoUserProfiles) && _profileManager.Profiles.Any(x => x.IsLocked));
         Combine.Enabled = images.Count > 1;
         PageMenu.Enabled = selection.Any();
         CleanTextMenu.Enabled = CopyCleanTextAll.Enabled = ExportCleanText.Enabled = SaveMenu.Enabled =
@@ -517,7 +461,6 @@ public class DesktopCommands : IDisposable
         _imageList.ImagesUpdated -= ImagesChanged;
         _imageList.ImagesThumbnailInvalidated -= ImagesChanged;
         _thumbnailController.ThumbnailSizeChanged -= StateChanged;
-        _profileManager.ProfilesUpdated -= StateChanged;
     }
 
     public DesktopCommands WithSelection(Func<ListSelection<UiImage>> selectionFunc,
@@ -525,7 +468,6 @@ public class DesktopCommands : IDisposable
     {
         return new DesktopCommands(
             _desktopController,
-            _desktopScanController,
             _desktopSubFormController.WithSelection(selectionFunc, editorHost),
             _imageList,
             _imageListActions.WithSelection(selectionFunc),
@@ -534,7 +476,6 @@ public class DesktopCommands : IDisposable
             _config,
             _desktopFormProvider,
             _editWithController,
-            _profileManager,
             _papel);
     }
 
@@ -549,11 +490,6 @@ public class DesktopCommands : IDisposable
 
     public ImageListActions ImageListActions => _imageListActions;
 
-    public ActionCommand Scan { get; set; }
-    public ActionCommand NewProfile { get; set; }
-    public ActionCommand BatchScan { get; set; }
-    public ActionCommand ScannerSharing { get; set; }
-    public ActionCommand Profiles { get; set; }
     public ActionCommand Ocr { get; set; }
     public ActionCommand Import { get; set; }
     public ActionCommand SaveAll { get; set; }
@@ -597,8 +533,6 @@ public class DesktopCommands : IDisposable
     public ActionCommand Deinterleave { get; set; }
     public ActionCommand AltInterleave { get; set; }
     public ActionCommand AltDeinterleave { get; set; }
-    public ActionCommand ManualDuplex { get; set; }
-    public ActionCommand ManualDuplexPreview { get; set; }
     public ActionCommand ReverseMenu { get; set; }
     public ActionCommand ReverseAll { get; set; }
     public ActionCommand ReverseSelected { get; set; }
@@ -615,7 +549,6 @@ public class DesktopCommands : IDisposable
     public ActionCommand Paste { get; set; }
     public ActionCommand Undo { get; set; }
     public ActionCommand Redo { get; set; }
-    public ActionCommand ToggleSidebar { get; set; }
     public ActionCommand CleanTextMenu { get; set; }
     public ActionCommand CopyCleanTextSelected { get; set; }
     public ActionCommand CopyCleanTextAll { get; set; }

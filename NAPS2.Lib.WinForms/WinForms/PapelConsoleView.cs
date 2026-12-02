@@ -30,10 +30,13 @@ public class PapelConsoleView : UserControl
     private readonly System.Windows.Forms.Timer _flushTimer;
     private readonly List<string> _history = [];
     private int _historyIndex;
+    private readonly Func<string, Task> _runCommand;
 
-    public PapelConsoleView(PowerShellSession shell, Func<Task> pagesToVariable, Color back, Color fore, Action hide)
+    public PapelConsoleView(PowerShellSession shell, Func<Task> pagesToVariable, Func<string, Task> runCommand,
+        Color back, Color fore, Action hide)
     {
         _shell = shell;
+        _runCommand = runCommand;
         // Blanco: same plain background as the page list, one hairline on top, text-only controls
         Back = back;
         HeaderBack = back;
@@ -87,7 +90,22 @@ public class PapelConsoleView : UserControl
             Font = mono
         };
         _input.KeyDown += InputKeyDown;
-        var inputPanel = new Panel { Dock = DockStyle.Bottom, Height = 34, BackColor = Back, Padding = new Padding(0, 9, 4, 0) };
+        _output.MouseUp += (_, _) =>
+        {
+            if (_output.SelectionLength == 0) _input.Focus();
+        };
+        _output.KeyPress += (_, e) =>
+        {
+            if (char.IsControl(e.KeyChar)) return;
+            _input.Focus();
+            _input.SelectedText = e.KeyChar.ToString();
+            e.Handled = true;
+        };
+        int lineH = TextRenderer.MeasureText("Mg", mono).Height;
+        var inputPanel = new Panel
+        {
+            Dock = DockStyle.Bottom, Height = lineH + 16, BackColor = Back, Padding = new Padding(0, 8, 4, 0)
+        };
         inputPanel.Controls.Add(_input);
         inputPanel.Controls.Add(prompt);
 
@@ -101,10 +119,11 @@ public class PapelConsoleView : UserControl
             Padding = new Padding(0, 6, 12, 0),
             Text = "PowerShell"
         };
+        int headerH = TextRenderer.MeasureText("Mg", _buttonFont).Height + 14;
         var header = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 30,
+            Height = headerH,
             BackColor = HeaderBack,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
@@ -118,7 +137,7 @@ public class PapelConsoleView : UserControl
         }));
         header.Controls.Add(MakeButton("Restart", () => _shell.Restart()));
         header.Controls.Add(MakeButton("Pages → $pdf", () => _ = pagesToVariable()));
-        var headerHost = new Panel { Dock = DockStyle.Top, Height = 30, BackColor = HeaderBack };
+        var headerHost = new Panel { Dock = DockStyle.Top, Height = headerH, BackColor = HeaderBack };
         headerHost.Controls.Add(header);
         headerHost.Controls.Add(_status);
         header.Dock = DockStyle.Fill;
@@ -213,7 +232,7 @@ public class PapelConsoleView : UserControl
                     _history.Add(command);
                 }
                 _historyIndex = _history.Count;
-                _shell.Run(command);
+                _ = _runCommand(command);
                 e.Handled = e.SuppressKeyPress = true;
                 break;
             case Keys.Up when _history.Count > 0:

@@ -1,0 +1,8 @@
+is_global = true
+build_property.RootNamespace = NAPS2.Console
+build_property.ProjectDir = B:\0_ReSource\papel\NAPS2.App.Console\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.CsWinRTUseWindowsUIXamlProjections = false
+build_property.EffectiveAnalysisLevelStyle = 
+build_property.EnableCodeStyleSeverity = 

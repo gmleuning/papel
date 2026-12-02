@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using NAPS2.Config.Model;
 using NAPS2.Escl;
 using NAPS2.ImportExport.Email;
@@ -6,7 +6,6 @@ using NAPS2.ImportExport.Images;
 using NAPS2.Pdf;
 using NAPS2.Ocr;
 using NAPS2.Scan;
-using NAPS2.Scan.Batch;
 using NAPS2.Serialization;
 
 namespace NAPS2.Config;
@@ -204,10 +203,6 @@ public class CommonConfig
     [Config]
     [Common]
     public EmailSetup EmailSetup { get; set; } = new();
-
-    [Config]
-    [Common]
-    public BatchSettings BatchSettings { get; set; } = new();
 
     [Config]
     [Common]

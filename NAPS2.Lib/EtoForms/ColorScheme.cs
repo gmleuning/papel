@@ -40,7 +40,8 @@ public class ColorScheme
         ColorSchemeChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public Color ForegroundColor => DarkMode ? Colors.White : Colors.Black;
+    // Papel ink
+    public Color ForegroundColor => DarkMode ? Colors.White : Color.FromRgb(0x1E1A16);
 
     public Color BackgroundColor => DarkMode ? VeryDarkGray : Colors.White;
 

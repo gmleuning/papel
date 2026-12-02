@@ -8,7 +8,6 @@ using NAPS2.EtoForms.Layout;
 using NAPS2.EtoForms.Notifications;
 using NAPS2.EtoForms.Widgets;
 using NAPS2.ImportExport.Images;
-using NAPS2.Scan;
 
 namespace NAPS2.EtoForms.Ui;
 
@@ -18,24 +17,19 @@ public abstract class DesktopForm : EtoFormBase
     private readonly NotificationManager _notificationManager;
     private readonly CultureHelper _cultureHelper;
     protected readonly ColorScheme _colorScheme;
-    protected readonly IProfileManager _profileManager;
     protected readonly ThumbnailController _thumbnailController;
     private readonly UiThumbnailProvider _thumbnailProvider;
     protected readonly DesktopController _desktopController;
-    protected readonly IDesktopScanController _desktopScanController;
     private readonly ImageListActions _imageListActions;
     private readonly DesktopFormProvider _desktopFormProvider;
     private readonly IDesktopSubFormController _desktopSubFormController;
     private readonly ImageTransfer _imageTransfer = new();
     private readonly Lazy<DesktopCommands> _commands;
-    private readonly Sidebar _sidebar;
     protected readonly IIconProvider _iconProvider;
     private readonly EditWithController _editWithController;
 
-    protected readonly ListProvider<Command> _scanMenuCommands = new();
     private readonly ListProvider<Command> _languageMenuCommands = new();
     protected readonly ListProvider<Command> _editWithCommands = new();
-    protected readonly ListProvider<Command> _manualDuplexPreviewCommands = new();
     protected readonly ListProvider<Command> _toolCommands = new();
     private readonly ContextMenu _contextMenu = new();
 
@@ -50,18 +44,15 @@ public abstract class DesktopForm : EtoFormBase
         NotificationManager notificationManager,
         CultureHelper cultureHelper,
         ColorScheme colorScheme,
-        IProfileManager profileManager,
         UiImageList imageList,
         ThumbnailController thumbnailController,
         UiThumbnailProvider thumbnailProvider,
         DesktopController desktopController,
-        IDesktopScanController desktopScanController,
         ImageListActions imageListActions,
         ImageListViewBehavior imageListViewBehavior,
         DesktopFormProvider desktopFormProvider,
         IDesktopSubFormController desktopSubFormController,
         Lazy<DesktopCommands> commands,
-        Sidebar sidebar,
         IIconProvider iconProvider,
         EditWithController editWithController) : base(config)
     {
@@ -71,16 +62,13 @@ public abstract class DesktopForm : EtoFormBase
         _notificationManager = notificationManager;
         _cultureHelper = cultureHelper;
         _colorScheme = colorScheme;
-        _profileManager = profileManager;
         ImageList = imageList;
         _thumbnailController = thumbnailController;
         _thumbnailProvider = thumbnailProvider;
         _desktopController = desktopController;
-        _desktopScanController = desktopScanController;
         _imageListActions = imageListActions;
         _desktopFormProvider = desktopFormProvider;
         _desktopSubFormController = desktopSubFormController;
-        _sidebar = sidebar;
         _iconProvider = iconProvider;
         _commands = commands;
         _editWithController = editWithController;
@@ -88,12 +76,10 @@ public abstract class DesktopForm : EtoFormBase
         _desktopFormProvider.DesktopForm = this;
         _keyboardShortcuts.Assign(Commands);
         CreateToolbarsAndMenus();
-        UpdateScanButton();
+        UpdateTitle();
         UpdateTools();
         UpdateEditWithApp();
-        UpdateProfilesToolbar();
         InitLanguageDropdown();
-        UpdateManualDuplex();
 
         _listView = EtoPlatform.Current.CreateListView(imageListViewBehavior);
         _listView.Selection = ImageList.Selection;
@@ -119,7 +105,6 @@ public abstract class DesktopForm : EtoFormBase
         _thumbnailController.ThumbnailSizeChanged += ThumbnailController_ThumbnailSizeChanged;
         EtoPlatform.Current.AttachDpiDependency(this, scale => _thumbnailController.Oversample = scale);
         ImageList.SelectionChanged += ImageList_SelectionChanged;
-        _profileManager.ProfilesUpdated += ProfileManager_ProfilesUpdated;
         _editWithController.AppChanged += EditWithController_AppChanged;
         _notificationArea =new NotificationArea(_notificationManager, LayoutController);
     }
@@ -144,9 +129,6 @@ public abstract class DesktopForm : EtoFormBase
         ).Scale();
         LayoutController.Content = BuildSidebarLayout(mainContent);
     }
-
-    // The scan sidebar is gone in Papel
-    protected bool SidebarHidden => true;
 
     protected virtual LayoutElement BuildSidebarLayout(LayoutElement mainContent) => mainContent;
 
@@ -193,12 +175,6 @@ public abstract class DesktopForm : EtoFormBase
         Invoker.Current.InvokeDispatch(() => _listView.Selection = ImageList.Selection);
     }
 
-    private void ProfileManager_ProfilesUpdated(object? sender, EventArgs e)
-    {
-        UpdateScanButton();
-        UpdateProfilesToolbar();
-    }
-
     private void ThumbnailController_ThumbnailSizeChanged(object? sender, EventArgs e)
     {
         SetThumbnailSpacing(_thumbnailController.VisibleSize, EtoPlatform.Current.GetScaleFactor(this));
@@ -210,7 +186,6 @@ public abstract class DesktopForm : EtoFormBase
     public void ReassignKeyboardShortcuts()
     {
         _keyboardShortcuts.Assign(Commands);
-        UpdateScanButton();
         RecreateToolbarsAndMenus();
     }
 
@@ -281,7 +256,6 @@ public abstract class DesktopForm : EtoFormBase
         // TODO: Make sure we don't have any remaining memory leaks (toolbars? commands?)
         _thumbnailController.ThumbnailSizeChanged -= ThumbnailController_ThumbnailSizeChanged;
         ImageList.SelectionChanged -= ImageList_SelectionChanged;
-        _profileManager.ProfilesUpdated -= ProfileManager_ProfilesUpdated;
         _editWithController.AppChanged -= EditWithController_AppChanged;
         _notificationArea.Dispose();
         _imageListSyncer?.Dispose();
@@ -438,10 +412,6 @@ public abstract class DesktopForm : EtoFormBase
     {
     }
 
-    protected virtual void UpdateProfilesToolbar()
-    {
-    }
-
     public virtual void PlaceToolbars()
     {
     }
@@ -471,17 +441,6 @@ public abstract class DesktopForm : EtoFormBase
     protected virtual LayoutElement GetControlButtons()
     {
         return GetZoomButtons();
-    }
-
-    protected LayoutElement GetSidebarButton()
-    {
-        if (SidebarHidden)
-        {
-            return C.None();
-        }
-        var toggleSidebar = C.ImageButton(Commands.ToggleSidebar);
-        EtoPlatform.Current.ConfigureZoomButton(toggleSidebar, "application_side_list");
-        return toggleSidebar.AlignTrailing();
     }
 
     protected virtual LayoutElement GetZoomButtons()
@@ -522,12 +481,6 @@ public abstract class DesktopForm : EtoFormBase
         // TODO: If we make any other forms non-modal, we will need to refresh them too
     }
 
-    // Papel has no scanning: this only sets the title now (kept so upstream merges stay small)
-    private void UpdateScanButton()
-    {
-        UpdateTitle(null);
-    }
-
     public void UpdateTools()
     {
         _toolCommands.Value = Papel.PapelSettings.Current.Tools
@@ -560,14 +513,7 @@ public abstract class DesktopForm : EtoFormBase
         }
     }
 
-    public void UpdateManualDuplex()
-    {
-        _manualDuplexPreviewCommands.Value = Config.Get(c => c.ManualDuplexSettings.AlwaysShowPreview)
-            ? []
-            : [Commands.ManualDuplexPreview];
-    }
-
-    protected virtual void UpdateTitle(ScanProfile? defaultProfile)
+    protected virtual void UpdateTitle()
     {
         Title = "Papel";
     }
@@ -627,10 +573,5 @@ public abstract class DesktopForm : EtoFormBase
         {
             _imageListActions.MoveTo(position);
         }
-    }
-
-    public virtual void ToggleSidebar()
-    {
-        _sidebar.ToggleVisibility();
     }
 }
