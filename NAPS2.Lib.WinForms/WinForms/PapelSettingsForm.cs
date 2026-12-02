@@ -49,6 +49,15 @@ public class PapelSettingsForm : Form
         _originalSize = PapelSettings.Current.TextSize;
         if (section != null && Sections.Any(x => x.Key == section)) _section = section;
         Text = "PAPEL · SETTINGS";
+        try
+        {
+            using var stream = new MemoryStream(Icons.favicon);
+            Icon = new System.Drawing.Icon(stream);
+        }
+        catch (Exception)
+        {
+            // Keep the default icon
+        }
         BackColor = Blanco.PageWhite;
         ForeColor = Blanco.Ink;
         Font = Blanco.Font(10f);
