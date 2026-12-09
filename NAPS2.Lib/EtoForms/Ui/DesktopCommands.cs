@@ -312,6 +312,15 @@ public class DesktopCommands : IDisposable
         };
 
         // ---- Papel additions ----
+        OcrSettings = new ActionCommand(desktopSubFormController.ShowOcrForm)
+        {
+            Text = "OCR settings...",
+            IconName = "text"
+        };
+        StripOcr = new ActionCommand(() => _ = papel.OcrStripper.StripSelected())
+        {
+            Text = "Strip OCR (selected, or all)"
+        };
         CleanTextMenu = new ActionCommand(() => _ = papel.CleanText.CopyToClipboard(true))
         {
             Text = "Clean text",
@@ -451,7 +460,7 @@ public class DesktopCommands : IDisposable
         Combine.Enabled = images.Count > 1;
         PageMenu.Enabled = selection.Any();
         CleanTextMenu.Enabled = CopyCleanTextAll.Enabled = ExportCleanText.Enabled = SaveMenu.Enabled =
-            SplitSpreads.Enabled = PagesToVariable.Enabled = images.Any();
+            SplitSpreads.Enabled = PagesToVariable.Enabled = StripOcr.Enabled = images.Any();
         CopyCleanTextSelected.Enabled = selection.Any();
     }
 
@@ -555,6 +564,8 @@ public class DesktopCommands : IDisposable
     public ActionCommand Paste { get; set; }
     public ActionCommand Undo { get; set; }
     public ActionCommand Redo { get; set; }
+    public ActionCommand OcrSettings { get; set; }
+    public ActionCommand StripOcr { get; set; }
     public ActionCommand CleanTextMenu { get; set; }
     public ActionCommand CopyCleanTextSelected { get; set; }
     public ActionCommand CopyCleanTextAll { get; set; }

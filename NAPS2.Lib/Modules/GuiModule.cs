@@ -38,6 +38,7 @@ public class GuiModule : Module
         builder.RegisterType<CleanTextController>().AsSelf().SingleInstance();
         builder.RegisterType<PapelToolsController>().AsSelf().SingleInstance();
         builder.RegisterType<SpreadSplitter>().AsSelf().SingleInstance();
+        builder.RegisterType<OcrStripper>().AsSelf().SingleInstance();
         builder.RegisterType<PapelServices>().AsSelf().SingleInstance();
         builder.RegisterInstance(EtoPlatform.Current.DarkModeProvider);
         builder.RegisterInstance(EtoPlatform.Current.ColorScheme);

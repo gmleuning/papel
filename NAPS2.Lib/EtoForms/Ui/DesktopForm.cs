@@ -295,7 +295,10 @@ public abstract class DesktopForm : EtoFormBase
                 .Append(PlatformCompat.System.CanPrint ? Commands.Print : null));
         separatorPending = true;
         if (ShowButton(ToolbarButtons.Ocr))
-            CreateToolbarButton(Commands.Ocr);
+            CreateToolbarButtonWithMenu(Commands.Ocr, DesktopToolbarMenuType.Ocr, new MenuProvider()
+                .Append(Commands.OcrSettings)
+                .Separator()
+                .Append(Commands.StripOcr));
         if (ShowButton(null))
             CreateToolbarButtonWithMenu(Commands.CleanTextMenu, DesktopToolbarMenuType.CleanText, new MenuProvider()
                 .Append(Commands.CopyCleanTextSelected)

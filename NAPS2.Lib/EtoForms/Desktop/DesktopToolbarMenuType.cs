@@ -4,6 +4,7 @@ public enum DesktopToolbarMenuType
 {
     Scan,
     SavePdf,
+    Ocr,
     CleanText,
     Tools,
     SaveImages,
