@@ -8,11 +8,6 @@ public static class TargetsHelper
     {
         Platform.Win64 => "win-x64",
         Platform.WinArm64 => "win-arm64",
-        Platform.Mac => "mac-univ",
-        Platform.MacIntel => "mac-x64",
-        Platform.MacArm => "mac-arm64",
-        Platform.Linux => "linux-x64",
-        Platform.LinuxArm => "linux-arm64",
         _ => throw new ArgumentException()
     };
 
@@ -52,10 +47,6 @@ public static class TargetsHelper
         bool requireOs = targetParams.RequireBuildable || targetParams.RequireRunnable;
         // Windows arm64 can be built on x64, but only run on arm64 (while x64 can be run on arm64 via emulation)
         bool winArmOk = !targetParams.RequireRunnable || RuntimeInformation.OSArchitecture == Architecture.Arm64;
-        // Linux packages need a matching architecture, unless only building and cross-compiling is enabled
-        bool LinuxArchOk(Architecture arch) => !requireOs ||
-                                               (targetParams.XCompile && !targetParams.RequireRunnable) ||
-                                               RuntimeInformation.OSArchitecture == arch;
 
         foreach (var packageType in packageTypeOpt.Split("+"))
         {
@@ -93,56 +84,6 @@ public static class TargetsHelper
                     if (allPlat || platform == "win64")
                     {
                         yield return new PackageTarget(PackageType.Zip, Platform.Win64);
-                    }
-                }
-                if ((allPkg || packageType == "deb") && (!requireOs || OperatingSystem.IsLinux()))
-                {
-                    if ((allPlat || platform == "linux") && LinuxArchOk(Architecture.X64))
-                    {
-                        yield return new PackageTarget(PackageType.Deb, Platform.Linux);
-                    }
-                    if ((allPlat || platform == "linuxarm") && LinuxArchOk(Architecture.Arm64))
-                    {
-                        yield return new PackageTarget(PackageType.Deb, Platform.LinuxArm);
-                    }
-                }
-                if ((allPkg || packageType == "rpm") && (!requireOs || OperatingSystem.IsLinux()))
-                {
-                    if ((allPlat || platform == "linux") && LinuxArchOk(Architecture.X64))
-                    {
-                        yield return new PackageTarget(PackageType.Rpm, Platform.Linux);
-                    }
-                    if ((allPlat || platform == "linuxarm") && LinuxArchOk(Architecture.Arm64))
-                    {
-                        yield return new PackageTarget(PackageType.Rpm, Platform.LinuxArm);
-                    }
-                }
-                if ((allPkg || packageType == "flatpak") && (!requireOs || OperatingSystem.IsLinux()))
-                {
-                    if ((allPlat || platform == "linux") && LinuxArchOk(Architecture.X64))
-                    {
-                        yield return new PackageTarget(PackageType.Flatpak, Platform.Linux);
-                    }
-                    if ((allPlat || platform == "linuxarm") && LinuxArchOk(Architecture.Arm64))
-                    {
-                        yield return new PackageTarget(PackageType.Flatpak, Platform.LinuxArm);
-                    }
-                }
-                if ((allPkg || packageType == "pkg") && (!requireOs || OperatingSystem.IsMacOS()))
-                {
-                    if ((allPlat || platform == "mac") && (!requireOs ||
-                                                           RuntimeInformation.OSArchitecture == Architecture.Arm64))
-                    {
-                        yield return new PackageTarget(PackageType.Pkg, Platform.Mac);
-                    }
-                    if (allPlat || platform == "macintel")
-                    {
-                        yield return new PackageTarget(PackageType.Pkg, Platform.MacIntel);
-                    }
-                    if ((allPlat || platform == "macarm") && (!requireOs ||
-                                                              RuntimeInformation.OSArchitecture == Architecture.Arm64))
-                    {
-                        yield return new PackageTarget(PackageType.Pkg, Platform.MacArm);
                     }
                 }
             }

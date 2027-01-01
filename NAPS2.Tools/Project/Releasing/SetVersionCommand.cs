@@ -25,12 +25,6 @@ public class SetVersionCommand : ICommand<SetVersionOptions>
             @"<VersionName>.*</VersionName>",
             $"<VersionName>{versionName}</VersionName>");
 
-        var macProj = Path.Combine(Paths.SolutionRoot, "NAPS2.App.Mac", "Info.plist");
-        ReplaceInFile(
-            macProj,
-            @"(<key>CFBundleShortVersionString</key>\r?\n    <string>).*(</string>)",
-            $"${{1}}{versionNumber}${{2}}");
-
         Output.OperationEnd("Version set.");
         return 0;
     }

@@ -2,12 +2,8 @@ namespace NAPS2.App.Tests.Targets;
 
 public class WindowsAppTestTarget : IAppTestTarget
 {
-    private static readonly string AppProject =
-        Environment.GetEnvironmentVariable("NAPS2_TEST_APP_PROJECT") is { Length: > 0 } project
-            ? project
-            : "NAPS2.App.WinForms";
-
-    private static string GuiExe => AppProject == "NAPS2.App.Wpf" ? "NAPS2.exe" : "Papel.exe";
+    private const string AppProject = "NAPS2.App.WinForms";
+    private const string GuiExe = "Papel.exe";
 
     public AppTestExe Console => GetAppTestExe(AppProject, "NAPS2.Console.exe", "win-x64");
     public AppTestExe Gui => GetAppTestExe(AppProject, GuiExe, "win-x64");

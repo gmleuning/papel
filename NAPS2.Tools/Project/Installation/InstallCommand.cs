@@ -19,9 +19,6 @@ public class InstallCommand : ICommand<InstallOptions>
                 case PackageType.Msi:
                     MsiInstaller.Install(target.Platform, version, opts.Run);
                     break;
-                case PackageType.Flatpak:
-                    FlatpakInstaller.Install(target.Platform, version, opts.Run);
-                    break;
             }
         }
         return 0;

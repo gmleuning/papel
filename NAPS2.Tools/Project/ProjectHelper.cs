@@ -1,18 +1,11 @@
-using System.Text.RegularExpressions;
 using System.Threading;
-using NAPS2.Tools.Project.Packaging;
 using NAPS2.Tools.Project.Targets;
 
 namespace NAPS2.Tools.Project;
 
 public static class ProjectHelper
 {
-    public static string GetWindowsAppProject(string? app) => app?.ToLowerInvariant() switch
-    {
-        null or "winforms" => "NAPS2.App.WinForms",
-        "wpf" => "NAPS2.App.Wpf",
-        _ => throw new InvalidOperationException($"Unknown app: {app}")
-    };
+    public const string AppProject = "NAPS2.App.WinForms";
 
     public static string GetCurrentVersion()
     {
@@ -135,16 +128,5 @@ public static class ProjectHelper
             string newDestinationDir = Path.Combine(destinationDir, subDir.Name);
             CopyDirectory(subDir.FullName, newDestinationDir);
         }
-    }
-
-    public static string GetLinuxMetaInfo(PackageInfo packageInfo)
-    {
-        // Update metainfo file with the current version/date
-        var metaInfo = File.ReadAllText(Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.metainfo.xml"));
-        var date = DateTime.Now.ToString("yyyy-MM-dd");
-        metaInfo = Regex.Replace(metaInfo,
-            @"<release [^>]+/>",
-            $"<release version=\"{packageInfo.VersionName}\" date=\"{date}\" />");
-        return metaInfo;
     }
 }

@@ -21,9 +21,4 @@ public record TargetParams
     /// Only include targets whose packages can be installed and run on the current machine.
     /// </summary>
     public bool RequireRunnable { get; init; }
-
-    /// <summary>
-    /// With RequireBuildable, also include targets that can be cross-compiled for another architecture.
-    /// </summary>
-    public bool XCompile { get; init; }
 }

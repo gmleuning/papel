@@ -11,14 +11,6 @@ public class AppTestData : IEnumerable<object[]>
         {
             yield return new object[] { new WindowsAppTestTarget() };
         }
-        else if (OperatingSystem.IsMacOS())
-        {
-            yield return new object[] { new MacAppTestTarget() };
-        }
-        else if (OperatingSystem.IsLinux())
-        {
-            yield return new object[] { new LinuxAppTestTarget() };
-        }
     }
 
     IEnumerator IEnumerable.GetEnumerator()

@@ -23,9 +23,6 @@ public class ScenarioOptions : OptionsBase
     [Option("data", Required = false, HelpText = "A folder whose contents (e.g. config.xml, profiles.xml) are copied to the app data folder")]
     public string? DataPath { get; set; }
 
-    [Option("app", Required = false, HelpText = "On Windows, the app to run: winforms (default) or wpf")]
-    public string? App { get; set; }
-
     [Option('b', "build", Required = false, HelpText = "Build the app first")]
     public bool Build { get; set; }
 

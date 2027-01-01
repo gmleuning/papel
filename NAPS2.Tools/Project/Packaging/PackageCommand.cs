@@ -6,13 +6,12 @@ public class PackageCommand : ICommand<PackageOptions>
 {
     public int Run(PackageOptions opts)
     {
-        var appProject = ProjectHelper.GetWindowsAppProject(opts.App);
+        var appProject = ProjectHelper.AppProject;
         foreach (var target in TargetsHelper.EnumeratePackageTargets(new TargetParams
                  {
                      PackageType = opts.PackageType,
                      Platform = opts.Platform,
-                     RequireBuildable = true,
-                     XCompile = opts.XCompile
+                     RequireBuildable = true
                  }))
         {
             PackageInfo GetPackageInfoForConfig() => GetPackageInfo(target.Platform, appProject, opts.Name);
@@ -30,18 +29,6 @@ public class PackageCommand : ICommand<PackageOptions>
                 case PackageType.Zip:
                     ZipArchivePackager.PackageZip(GetPackageInfoForConfig, target.Platform, appProject, opts.NoSign);
                     break;
-                case PackageType.Deb:
-                    DebPackager.PackageDeb(GetPackageInfoForConfig(), opts.NoSign);
-                    break;
-                case PackageType.Rpm:
-                    RpmPackager.PackageRpm(GetPackageInfoForConfig(), opts.NoSign);
-                    break;
-                case PackageType.Flatpak:
-                    FlatpakPackager.Package(GetPackageInfoForConfig(), opts.NoPre, opts.NoSign);
-                    break;
-                case PackageType.Pkg:
-                    MacPackager.Package(GetPackageInfoForConfig(), opts.NoSign, opts.NoNotarize);
-                    break;
             }
         }
         return 0;
@@ -51,12 +38,6 @@ public class PackageCommand : ICommand<PackageOptions>
     {
         var pkgInfo = new PackageInfo(platform, ProjectHelper.GetCurrentVersionName(),
             ProjectHelper.GetCurrentVersion(), packageName);
-
-        if (!platform.IsWindows())
-        {
-            // We rely on "dotnet publish" to build the installer
-            return pkgInfo;
-        }
 
         string arch = platform == Platform.WinArm64 ? "win-arm64" : "win-x64";
 

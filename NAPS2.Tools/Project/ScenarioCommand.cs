@@ -26,7 +26,7 @@ public class ScenarioCommand : ICommand<ScenarioOptions>
             throw new InvalidOperationException($"Script not found or not a .json file: {scriptPath}");
         }
 
-        var (project, exePath) = GetApp(opts.App);
+        var (project, exePath) = GetApp();
         if (opts.Build)
         {
             Output.Info($"Building {project}");
@@ -116,32 +116,15 @@ public class ScenarioCommand : ICommand<ScenarioOptions>
         return 0;
     }
 
-    private static (string Project, string ExePath) GetApp(string? app)
+    private static (string Project, string ExePath) GetApp()
     {
-        if (app != null && !OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsWindows())
         {
-            throw new InvalidOperationException("--app is only supported on Windows");
+            throw new InvalidOperationException("The app only runs on Windows");
         }
         var arch = RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
-        string project;
-        string exePath;
-        if (OperatingSystem.IsWindows())
-        {
-            project = ProjectHelper.GetWindowsAppProject(app);
-            exePath = Path.Combine(Paths.SolutionRoot, project, "bin", "Debug", "net11.0-windows", $"win-{arch}",
-                project == "NAPS2.App.Wpf" ? "NAPS2.exe" : "Papel.exe");
-        }
-        else if (OperatingSystem.IsMacOS())
-        {
-            project = "NAPS2.App.Mac";
-            exePath = Path.Combine(Paths.SolutionRoot, project, "bin", "Debug", "net11.0-macos", "NAPS2.app",
-                "Contents", "MacOS", "NAPS2");
-        }
-        else
-        {
-            project = "NAPS2.App.Gtk";
-            exePath = Path.Combine(Paths.SolutionRoot, project, "bin", "Debug", "net11.0", $"linux-{arch}", "naps2");
-        }
-        return (project, exePath);
+        var exePath = Path.Combine(Paths.SolutionRoot, ProjectHelper.AppProject, "bin", "Debug", "net11.0-windows",
+            $"win-{arch}", "Papel.exe");
+        return (ProjectHelper.AppProject, exePath);
     }
 }
