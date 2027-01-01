@@ -1,5 +1,6 @@
 using Eto.Forms;
 using NAPS2.EtoForms.Layout;
+using NAPS2.Papel;
 using NAPS2.Scan;
 
 namespace NAPS2.EtoForms.Ui;
@@ -195,9 +196,10 @@ public class CombineEditor : ImageEditor
         var ppd = new PostProcessingData { Thumbnail = thumbnail, ThumbnailTransformState = TransformState.Empty };
         var processedImage = _scanningContext.CreateProcessedImage(combinedImage).WithPostProcessingData(ppd, true);
 
-        ImageList.Mutate(new ListMutation<UiImage>.InsertAfter(new UiImage(processedImage), Image));
         // TODO: Maybe have a checkbox to keep the original images?
-        ImageList.Mutate(new ListMutation<UiImage>.DeleteSelected(), ListSelection.Of(Image1, Image2));
+        var combined = new UiImage(processedImage);
+        ImageList.Mutate(new ReplacePagesMutation([combined]), ListSelection.Of(Image1, Image2));
+        ImageList.UpdateSelection(ListSelection.Of(combined));
     }
 
     public override void Dispose()

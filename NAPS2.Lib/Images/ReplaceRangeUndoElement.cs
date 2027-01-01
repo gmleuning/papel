@@ -19,7 +19,7 @@ internal class ReplaceRangeUndoElement(
     {
         if (!new HashSet<UiImage>(before).SetEquals(after))
         {
-            // Can't undo/redo additions or deletions
+            // Additions and deletions are handled by ReplaceListUndoElement
             return null;
         }
         int firstDelta = -1;

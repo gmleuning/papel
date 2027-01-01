@@ -129,8 +129,8 @@ public class PapelSettings
     }
 
     public static List<string> DefaultRoteItems() =>
-        ["open", "save", "ocr", "clean", "tools", "page", "reorder", "del", "clear", "zoomOut", "zoomIn", "spreads",
-            "settings"];
+        ["open", "save", "ocr", "clean", "tools", "page", "reorder", "undo", "redo", "del", "clear", "zoomOut", "zoomIn",
+            "spreads", "settings"];
 
     /// <summary>
     /// Console commands that run on the open document when typed without a file: the pages are exported to a PDF
@@ -174,6 +174,27 @@ public class PapelSettings
         }
     ];
 
+    /// <summary>Which changes to the defaults this file has already been given. Missing (0) in older files.</summary>
+    public int Version { get; set; }
+
+    private const int CURRENT_VERSION = 1;
+
+    /// <summary>
+    /// Brings settings saved by an older version up to date. Each step runs once, so later choices stick.
+    /// </summary>
+    internal bool Migrate()
+    {
+        if (Version >= CURRENT_VERSION) return false;
+        // "Split spreads" is gone: Split does it, with a preview
+        RoteItems = RoteItems.Select(x => x == "splitSpreads" ? "split" : x).Distinct().ToList();
+        // Undo and redo used to be missing from the Rote
+        var missing = new[] { "undo", "redo" }.Where(x => !RoteItems.Contains(x)).ToList();
+        int index = RoteItems.IndexOf("del");
+        RoteItems.InsertRange(index < 0 ? RoteItems.Count : index, missing);
+        Version = CURRENT_VERSION;
+        return true;
+    }
+
     private static PapelSettings? _instance;
 
     public static PapelSettings Current => _instance ??= Load();
@@ -201,6 +222,7 @@ public class PapelSettings
                 if (settings != null)
                 {
                     _instance = settings;
+                    if (settings.Migrate()) settings.Save();
                     return settings;
                 }
             }
@@ -209,7 +231,7 @@ public class PapelSettings
         {
             Log.ErrorException("Could not read papel.json, using defaults", ex);
         }
-        _instance = new PapelSettings();
+        _instance = new PapelSettings { Version = CURRENT_VERSION };
         _instance.Save();
         return _instance;
     }

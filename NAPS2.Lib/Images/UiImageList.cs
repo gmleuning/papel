@@ -10,6 +10,9 @@ public class UiImageList
 
     private readonly UndoStack _undoStack = new(MAX_UNDO_LENGTH);
 
+    // Images that have been removed from the list but might be restored by undo/redo
+    private readonly HashSet<UiImage> _removedImages = [];
+
     private ListSelection<UiImage> _selection;
     private StateToken _savedState = new(ImmutableList<ProcessedImage.WeakReference>.Empty);
 
@@ -43,7 +46,14 @@ public class UiImageList
 
     public bool CanRedo => _undoStack.CanRedo;
 
-    public void ClearUndoStack() => _undoStack.ClearBoth();
+    public void ClearUndoStack()
+    {
+        lock (this)
+        {
+            _undoStack.ClearBoth();
+            DisposeUnreachableImages();
+        }
+    }
 
     public event EventHandler? SelectionChanged;
 
@@ -133,6 +143,7 @@ public class UiImageList
             var allAdded = after.Except(before).ToList();
             foreach (var added in allAdded)
             {
+                _removedImages.Remove(added);
                 added.ThumbnailChanged += ImageThumbnailChanged;
                 added.ThumbnailInvalidated += ImageThumbnailInvalidated;
             }
@@ -143,7 +154,7 @@ public class UiImageList
                 removed.ThumbnailInvalidated -= ImageThumbnailInvalidated;
                 if (disposeDeleted)
                 {
-                    removed.Dispose();
+                    _removedImages.Add(removed);
                 }
             }
             currentSelection = ListSelection.From(currentSelection.Except(allRemoved));
@@ -152,8 +163,10 @@ public class UiImageList
             // or redoing a previous mutation, then we'll leave the undo stack intact.
             if (updateUndoStack)
             {
-                MaybeAddToUndoStack(before, beforeTransforms, beforeMetadata, after, afterTransforms, afterMetadata);
+                MaybeAddToUndoStack(before, beforeTransforms, beforeMetadata, after, afterTransforms, afterMetadata,
+                    isPassiveInteraction);
             }
+            DisposeUnreachableImages();
 
             if (currentSelection != _selection)
             {
@@ -165,9 +178,15 @@ public class UiImageList
 
     private void MaybeAddToUndoStack(
         List<UiImage> before, List<TransformState> beforeTransforms, List<ImageMetadata> beforeMetadata,
-        List<UiImage> after, List<TransformState> afterTransforms, List<ImageMetadata> afterMetadata)
+        List<UiImage> after, List<TransformState> afterTransforms, List<ImageMetadata> afterMetadata,
+        bool isPassiveInteraction)
     {
         var undoElements = new List<IUndoElement>();
+        // Images being received from a scan/import aren't undoable, as they would flood the undo stack
+        if (!isPassiveInteraction && !new HashSet<UiImage>(before).SetEquals(after))
+        {
+            undoElements.Add(new ReplaceListUndoElement(this, before, after));
+        }
         if (ReplaceRangeUndoElement.FromFullList(this, before, after)
             is { } replaceRangeUndoElement)
         {
@@ -191,6 +210,21 @@ public class UiImageList
             case 1:
                 _undoStack.Push(undoElements[0]);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Disposes removed images once there's nothing left in the undo stack that could restore them.
+    /// </summary>
+    private void DisposeUnreachableImages()
+    {
+        if (_removedImages.Count == 0) return;
+        var held = new HashSet<UiImage>(
+            _undoStack.Elements.OfType<IImageHoldingUndoElement>().SelectMany(x => x.HeldImages));
+        foreach (var image in _removedImages.Where(x => !held.Contains(x)).ToList())
+        {
+            _removedImages.Remove(image);
+            image.Dispose();
         }
     }
 
@@ -233,6 +267,7 @@ public class UiImageList
         lock (this)
         {
             _undoStack.Push(undoElement);
+            DisposeUnreachableImages();
         }
     }
 

@@ -19,4 +19,10 @@ public class ImportParams
     public BarcodeDetectionOptions BarcodeDetectionOptions { get; set; } = new BarcodeDetectionOptions();
 
     public int? ThumbnailSize { get; set; }
+
+    /// <summary>
+    /// If true, every PDF page is stored as a PDF page. By default, pages that only have a single image (e.g. scans) are
+    /// stored as an image file instead, which is much slower as the image has to be decoded and re-encoded.
+    /// </summary>
+    public bool KeepPdfPages { get; set; }
 }

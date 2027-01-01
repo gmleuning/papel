@@ -392,11 +392,6 @@ public class DesktopCommands : IDisposable
             Text = "Draw...",
             IconName = "pencil"
         };
-        SplitSpreads = new ActionCommand(() => _ = papel.SpreadSplitter.SplitSelected())
-        {
-            Text = "Split two-page spreads",
-            IconName = "split_ver"
-        };
         BookInfo = new ActionCommand(papel.ShowBookInfo)
         {
             Text = "Book info (title, author)...",
@@ -460,7 +455,7 @@ public class DesktopCommands : IDisposable
         Combine.Enabled = images.Count > 1;
         PageMenu.Enabled = selection.Any();
         CleanTextMenu.Enabled = CopyCleanTextAll.Enabled = ExportCleanText.Enabled = SaveMenu.Enabled =
-            SplitSpreads.Enabled = PagesToVariable.Enabled = StripOcr.Enabled = images.Any();
+            PagesToVariable.Enabled = StripOcr.Enabled = images.Any();
         CopyCleanTextSelected.Enabled = selection.Any();
     }
 
@@ -580,7 +575,6 @@ public class DesktopCommands : IDisposable
     public ActionCommand CleanBlackWhite { get; set; }
     public ActionCommand WhitenMargins { get; set; }
     public ActionCommand Draw { get; set; }
-    public ActionCommand SplitSpreads { get; set; }
     public ActionCommand BookInfo { get; set; }
     public ActionCommand SaveMenu { get; set; }
 

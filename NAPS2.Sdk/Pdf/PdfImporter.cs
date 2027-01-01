@@ -34,32 +34,47 @@ public class PdfImporter
         {
             if (progress.IsCancellationRequested) return;
 
+            // Pdfium isn't thread-safe, but we only lock for one page at a time so that the pages that have already been
+            // imported can be rendered in the meantime
+            PdfDocument? document;
+            int pageCount;
             lock (PdfiumNativeLibrary.Instance)
             {
-                using var document = LoadDocument(input, importParams);
+                document = LoadDocument(input, importParams);
                 if (document == null) return;
-                progress.Report(0, document.PageCount);
+                pageCount = document.PageCount;
+            }
+            try
+            {
+                progress.Report(0, pageCount);
 
                 // TODO: Maybe do a permissions check
 
                 // TODO: Make sure to test slices (both unit and command line)
-                using var pages = importParams.Slice
-                    .Indices(document.PageCount)
-                    .Select(index => document.GetPage(index))
-                    .ToDisposableList();
-
                 int i = 0;
-                foreach (var page in pages.InnerList)
+                foreach (var index in importParams.Slice.Indices(pageCount))
                 {
                     if (progress.IsCancellationRequested) return;
-                    var image = GetImageFromPage(page, importParams);
+                    ProcessedImage image;
+                    lock (PdfiumNativeLibrary.Instance)
+                    {
+                        using var page = document.GetPage(index);
+                        image = GetImageFromPage(page, importParams);
+                    }
                     if (input.FilePath != null)
                     {
                         image = image.WithPostProcessingData(
                             image.PostProcessingData with { OriginalFilePath = input.FilePath }, true);
                     }
-                    progress.Report(++i, document.PageCount);
+                    progress.Report(++i, pageCount);
                     produceImage(image);
+                }
+            }
+            finally
+            {
+                lock (PdfiumNativeLibrary.Instance)
+                {
+                    document.Dispose();
                 }
             }
         });
@@ -111,6 +126,11 @@ public class PdfImporter
 
     private ProcessedImage GetImageFromPage(PdfPage page, ImportParams importParams)
     {
+        if (importParams.KeepPdfPages)
+        {
+            return ExportRawPdfPage(page, importParams);
+        }
+
         using var storage = PdfiumImageExtractor.GetSingleImage(_scanningContext.ImageContext, page, false);
         if (storage != null)
         {

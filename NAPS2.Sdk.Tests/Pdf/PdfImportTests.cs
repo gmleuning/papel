@@ -70,6 +70,28 @@ public class PdfImportTests : ContextualTests
 
     [Theory]
     [ClassData(typeof(StorageAwareTestData))]
+    public async Task ImportKeepPdfPages(StorageConfig storageConfig)
+    {
+        storageConfig.Apply(this);
+
+        foreach (var (pdf, expected) in new[]
+                 {
+                     (PdfResources.image_pdf, ImageResources.dog),
+                     (PdfResources.image_pdf_png, ImageResources.dog),
+                     (PdfResources.image_pdf_bw, ImageResources.dog_bw)
+                 })
+        {
+            var importPath = CopyResourceToFile(pdf, "import.pdf");
+            var images = await _importer.Import(importPath, new ImportParams { KeepPdfPages = true }).ToListAsync();
+
+            Assert.Single(images);
+            storageConfig.AssertPdfStorage(images[0].Storage);
+            ImageAsserts.Similar(expected, images[0]);
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(StorageAwareTestData))]
     public async Task ImportNaps2PdfFromStream(StorageConfig storageConfig)
     {
         storageConfig.Apply(this);

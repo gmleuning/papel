@@ -323,7 +323,6 @@ public abstract class DesktopForm : EtoFormBase
                 .Append(Commands.CleanBlackWhite)
                 .Append(Commands.WhitenMargins)
                 .Append(Commands.Draw)
-                .Append(Commands.SplitSpreads)
                 .Separator()
                 .SubMenu(Commands.RotateMenu, GetRotateMenuProvider())
                 .Append(Commands.Crop)

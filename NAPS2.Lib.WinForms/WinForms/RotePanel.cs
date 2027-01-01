@@ -17,7 +17,7 @@ public static class RoteCatalog
         ("combine", "Combine"), ("bw", "B | W"), ("cleanBw", "Clean B | W"), ("margins", "Margins"),
         ("bright", "Brightness"), ("hue", "Hue"), ("sharpen", "Sharpen"), ("correct", "Correct"),
         ("compress", "Compress"), ("reset", "Reset"), ("console", "Console"), ("undo", "Undo"), ("redo", "Redo"),
-        ("selectAll", "Select all"), ("splitSpreads", "Split spreads"), ("savePdf", "Save P.D.F."),
+        ("selectAll", "Select all"), ("savePdf", "Save P.D.F."),
         ("saveImages", "Save images")
     ];
 

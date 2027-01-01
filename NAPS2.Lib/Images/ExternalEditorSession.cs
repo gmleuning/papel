@@ -85,18 +85,21 @@ public class ExternalEditorSession : IDisposable
             try
             {
                 var newImage = _scanningContext.CreateProcessedImage(newMemoryImage);
+                bool replaced = false;
                 lock (_uiImage)
                 {
                     if (!_uiImage.IsDisposed)
                     {
                         _uiImage.ReplaceInternalImage(newImage);
-                        _imageList.ClearUndoStack();
+                        replaced = true;
                     }
                     else
                     {
                         newImage.Dispose();
                     }
                 }
+                // This locks the list, so it can't be done while holding the image lock
+                if (replaced) _imageList.ClearUndoStack();
             }
             catch (Exception ex)
             {

@@ -1,6 +1,7 @@
 using Eto.Drawing;
 using Eto.Forms;
 using NAPS2.EtoForms.Layout;
+using NAPS2.Images.Bitwise;
 
 namespace NAPS2.EtoForms.Ui;
 
@@ -15,6 +16,7 @@ public class SplitEditor : UnaryImageEditor
     private readonly ColorScheme _colorScheme;
     private readonly LayoutControl _vSplit;
     private readonly LayoutControl _hSplit;
+    private readonly Button _findGutter = C.Button("Find gutter");
 
     // Mouse down location
     private PointF _mouseOrigin;
@@ -33,10 +35,13 @@ public class SplitEditor : UnaryImageEditor
         base(config, imageList, thumbnailController)
     {
         Title = UiStrings.Split;
+        OverlaySelectedPages = true;
         IconName = "split";
-        HelpText = UiStrings.SplitHelp;
+        HelpText = $"Drag the line, or move it with the arrow keys ({UiStrings.ShiftKey} for bigger steps). " +
+                   "Use the buttons, or the other arrow keys, to change its direction.";
 
         _colorScheme = colorScheme;
+        _findGutter.Click += FindGutter_Click;
 
         _vSplit = C.IconButton("split_ver", UiStrings.SplitVertically, () => SetOrientation(SplitOrientation.Vertical));
         _hSplit = C.IconButton("split_hor", UiStrings.SplitHorizontally, () => SetOrientation(SplitOrientation.Horizontal));
@@ -95,9 +100,21 @@ public class SplitEditor : UnaryImageEditor
         UpdatePreviewBox();
     }
 
-    protected override IMemoryImage RenderPreview()
+    protected override IMemoryImage RenderPreview() => CloneSelectedPagesPreview();
+
+    protected override LayoutElement CreateExtraButtons() => L.Row(base.CreateExtraButtons(), _findGutter);
+
+    /// <summary>
+    /// Moves the line to the gutter of a two-page spread (or the middle if there's no clear one).
+    /// </summary>
+    private void FindGutter_Click(object? sender, EventArgs e)
     {
-        return WorkingImage!.Clone();
+        // The working image is scaled down to the screen size, so we use the original image instead
+        using var imageToRender = Image.GetClonedImage();
+        using var image = imageToRender.Render();
+        _cropX = PapelImageOps.FindGutter(image) is { } x ? x / (float) image.Width : 0.5f;
+        UpdateRealCoords();
+        SetOrientation(SplitOrientation.Vertical);
     }
 
     protected override void Revert()
@@ -112,14 +129,29 @@ public class SplitEditor : UnaryImageEditor
     {
         if (e.Key is Keys.Left or Keys.Right)
         {
-            SetOrientation(SplitOrientation.Vertical);
-            e.Handled = true;
+            HandleArrowKey(SplitOrientation.Vertical, e.Key == Keys.Left ? -1 : 1, e);
         }
         if (e.Key is Keys.Up or Keys.Down)
         {
-            SetOrientation(SplitOrientation.Horizontal);
-            e.Handled = true;
+            HandleArrowKey(SplitOrientation.Horizontal, e.Key == Keys.Up ? -1 : 1, e);
         }
+    }
+
+    // The first press changes the direction of the line if needed, after that the line is moved
+    private void HandleArrowKey(SplitOrientation orientation, int direction, KeyEventArgs e)
+    {
+        if (_orientation != orientation)
+        {
+            SetOrientation(orientation);
+        }
+        else if (!_dragging)
+        {
+            int d = direction * (e.Modifiers.HasFlag(Keys.Shift) ? 10 : 1);
+            MoveLine(new PointF(d, d));
+            UpdateRealCoords();
+            Invalidate();
+        }
+        e.Handled = true;
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
@@ -131,10 +163,15 @@ public class SplitEditor : UnaryImageEditor
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
-        _realX = _cropX * RealImageWidth;
-        _realY = _cropY * RealImageHeight;
+        UpdateRealCoords();
         _dragging = false;
         Invalidate();
+    }
+
+    private void UpdateRealCoords()
+    {
+        _realX = _cropX * RealImageWidth;
+        _realY = _cropY * RealImageHeight;
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -146,7 +183,7 @@ public class SplitEditor : UnaryImageEditor
             : Cursors.Arrow;
         if (_dragging)
         {
-            UpdateCrop(e.Location);
+            MoveLine(e.Location - _mouseOrigin);
             Invalidate();
         }
     }
@@ -205,9 +242,8 @@ public class SplitEditor : UnaryImageEditor
         }
     }
 
-    private void UpdateCrop(PointF mousePos)
+    private void MoveLine(PointF delta)
     {
-        var delta = mousePos - _mouseOrigin;
         if (_orientation == SplitOrientation.Vertical)
         {
             _cropX = (_realX / RealImageWidth + delta.X / ViewW)
@@ -229,16 +265,16 @@ public class SplitEditor : UnaryImageEditor
             ? new CropTransform(0, 0, (int) Math.Round(_realY), 0, RealImageWidth, RealImageHeight)
             : new CropTransform((int) Math.Round(_realX), 0, 0, 0, RealImageWidth, RealImageHeight);
 
-        DoSplit(Image, WorkingImage, transform1, transform2);
-        foreach (var image in SelectedImages.Skip(1))
-        {
-            DoSplit(image, null, transform1, transform2);
-        }
+        var undoElements = ImagesToTransform
+            .Select(image => DoSplit(image, image == Image ? WorkingImage : null, transform1, transform2))
+            .ToList();
+        // However many pages were split, it's undone in one go
+        ImageList.PushUndoElement(CompoundUndoElement.Of(undoElements));
 
         _lastTransform = transform2;
     }
 
-    private void DoSplit(UiImage originalImage, IMemoryImage? workingImage, CropTransform transform1, CropTransform transform2)
+    private IUndoElement DoSplit(UiImage originalImage, IMemoryImage? workingImage, CropTransform transform1, CropTransform transform2)
     {
         var thumb1 = workingImage?.Clone()
             .PerformAllTransforms([transform1, new ThumbnailTransform(ThumbnailController.RenderSize)]);
@@ -253,10 +289,9 @@ public class SplitEditor : UnaryImageEditor
         var image2 = originalImage;
         image1.AddTransform(transform1, thumb1);
         image2.AddTransform(transform2, thumb2);
-        ImageList.Mutate(new ListMutation<UiImage>.InsertBefore(image1, image2));
+        ImageList.Mutate(new ListMutation<UiImage>.InsertBefore(image1, image2), updateUndoStack: false);
         ImageList.AddToSelection(image1);
-        ImageList.PushUndoElement(
-            new SplitUndoElement(ImageList, image1, image2, oldTransforms, transform1, transform2));
+        return new SplitUndoElement(ImageList, image1, image2, oldTransforms, transform1, transform2);
     }
 
     private enum SplitOrientation

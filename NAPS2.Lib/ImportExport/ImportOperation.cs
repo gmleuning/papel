@@ -25,13 +25,23 @@ public class ImportOperation : OperationBase
         {
             try
             {
+                // Copying PDF pages is much faster than rendering them, so we avoid the latter here. The thumbnails are
+                // filled in afterwards by the ThumbnailRenderQueue.
+                var pdfImportParams = new ImportParams
+                {
+                    Password = importParams.Password,
+                    Slice = importParams.Slice,
+                    BarcodeDetectionOptions = importParams.BarcodeDetectionOptions,
+                    KeepPdfPages = true
+                };
                 foreach (var fileName in filesToImport)
                 {
                     try
                     {
                         Status.StatusText = string.Format(UiStrings.ImportingFormat, Path.GetFileName(fileName));
                         InvokeStatusChanged();
-                        var images = _fileImporter.Import(fileName, importParams, oneFile ? ProgressHandler : CancelToken);
+                        var images = _fileImporter.Import(fileName,
+                            IsPdf(fileName) ? pdfImportParams : importParams, oneFile ? ProgressHandler : CancelToken);
                         await foreach (var image in images)
                         {
                             imageCallback(image);
@@ -57,4 +67,7 @@ public class ImportOperation : OperationBase
         });
         return true;
     }
+
+    private static bool IsPdf(string fileName) =>
+        Path.GetExtension(fileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
 }

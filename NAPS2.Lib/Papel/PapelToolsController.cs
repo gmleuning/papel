@@ -298,3 +298,18 @@ public class ReplacePagesMutation(IReadOnlyList<UiImage> newImages) : ListMutati
         selection = ListSelection.From(newImages);
     }
 }
+
+/// <summary>
+/// Swaps each given page for its replacement, as a single undo step.
+/// </summary>
+public class ReplaceEachPageMutation(IReadOnlyDictionary<UiImage, UiImage> replacements) : ListMutation<UiImage>
+{
+    public override void Apply(List<UiImage> list, ref ListSelection<UiImage> selection)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (replacements.TryGetValue(list[i], out var replacement)) list[i] = replacement;
+        }
+        selection = ListSelection.From(replacements.Values);
+    }
+}

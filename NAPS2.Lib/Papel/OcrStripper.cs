@@ -52,11 +52,8 @@ public class OcrStripper
             {
                 Invoker.Current.Invoke(() =>
                 {
-                    foreach (var (original, stripped) in results)
-                    {
-                        _imageList.Mutate(new ReplacePagesMutation([stripped]), ListSelection.Of(original));
-                    }
-                    _imageList.UpdateSelection(ListSelection.From(results.Select(r => r.stripped)));
+                    _imageList.Mutate(
+                        new ReplaceEachPageMutation(results.ToDictionary(r => r.original, r => r.stripped)));
                 });
             }
 

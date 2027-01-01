@@ -86,6 +86,9 @@ public class PdfExporter
 
             try
             {
+                // Passthrough pages are copied as they are, without being fitted to a standard sheet or made PDF/A
+                // conformant. For scans we can do both by exporting the page's image instead.
+                bool needsImagePlacement = StandardPageSize?.Invoke() != null || exportParams.Compat != PdfCompat.Default;
                 int pageIndex = 0;
                 foreach (var image in images)
                 {
@@ -98,7 +101,8 @@ public class PdfExporter
                     // TODO: We also can consider doing this even for scanned image transforms - e.g. for deskew, maybe
                     // rather than rasterize that, rely on the pdf to do the skew transform, which should render better at
                     // different scaling.
-                    if (IsPdfStorage(image.Storage) && image.TransformState == TransformState.Empty)
+                    if (IsPdfStorage(image.Storage) && image.TransformState == TransformState.Empty &&
+                        !(needsImagePlacement && IsSingleImagePdf(image.Storage)))
                     {
                         pdfPages.Add(pageState);
                     }
@@ -684,6 +688,19 @@ public class PdfExporter
         realHeight = Math.Round(realHeight, 3);
 
         return (realWidth, realHeight);
+    }
+
+    private static bool IsSingleImagePdf(IImageStorage storage)
+    {
+        lock (PdfiumNativeLibrary.Instance)
+        {
+            using var doc = storage is ImageFileStorage fileStorage
+                ? Pdfium.PdfDocument.Load(fileStorage.FullPath)
+                : Pdfium.PdfDocument.Load(((ImageMemoryStorage) storage).Stream);
+            using var page = doc.GetPage(0);
+            using var imageObject = PdfiumImageExtractor.GetSingleImageObject(page, false);
+            return imageObject != null;
+        }
     }
 
     private static bool IsPdfStorage(IImageStorage storage) => storage switch

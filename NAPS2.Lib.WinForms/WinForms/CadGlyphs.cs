@@ -66,7 +66,6 @@ public static class CadGlyphs
         ["info"] = ("O16 16 12 M16 14V23", "", "M15 8.5h2v2h-2z"),
         ["copy"] = ("M10 10H26V28H10Z M6 22V4H22", "", ""),
         ["paste"] = ("M7 6H25V28H7Z M12 3H20V9H12Z", "", ""),
-        ["splitSpreads"] = ("M3 8H29V24H3Z M16 5V27", "M8 4L3 8 M24 4L29 8", ""),
     };
 
     public static bool Has(string key) => Glyphs.ContainsKey(key);

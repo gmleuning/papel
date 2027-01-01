@@ -195,7 +195,6 @@ public class WinFormsDesktopForm : DesktopForm
         "bw" => Commands.BlackWhite,
         "margins" => Commands.WhitenMargins,
         "cleanBw" => Commands.CleanBlackWhite,
-        "splitSpreads" => Commands.SplitSpreads,
         "savePdf" => Commands.SaveAllPdf,
         "saveImages" => Commands.SaveAllImages,
         "bright" => Commands.BrightCont,

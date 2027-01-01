@@ -177,6 +177,7 @@ public class DesktopController
         {
             try
             {
+                _imageList.ClearUndoStack();
                 _scanningContext.Dispose();
                 _recoveryStorageManager.Dispose();
                 _imageList.Images.DisposeAll();

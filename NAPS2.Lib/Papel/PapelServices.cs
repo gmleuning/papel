@@ -10,13 +10,12 @@ public class PapelServices
 {
     private readonly IFormFactory _formFactory;
 
-    public PapelServices(CleanTextController cleanText, PapelToolsController tools, SpreadSplitter spreadSplitter,
+    public PapelServices(CleanTextController cleanText, PapelToolsController tools,
         PowerShellSession shell, PapelSession session, IFormFactory formFactory, OcrStripper ocrStripper)
     {
         OcrStripper = ocrStripper;
         CleanText = cleanText;
         Tools = tools;
-        SpreadSplitter = spreadSplitter;
         Shell = shell;
         Session = session;
         _formFactory = formFactory;
@@ -24,7 +23,6 @@ public class PapelServices
 
     public CleanTextController CleanText { get; }
     public PapelToolsController Tools { get; }
-    public SpreadSplitter SpreadSplitter { get; }
     public OcrStripper OcrStripper { get; }
     public PowerShellSession Shell { get; }
     public PapelSession Session { get; }

@@ -39,6 +39,8 @@ public class UndoStack
         ClearUndo();
     }
 
+    public IEnumerable<IUndoElement> Elements => _stack;
+
     public bool CanUndo => _position < _stack.Count;
 
     public bool CanRedo => _position > 0;
