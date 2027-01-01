@@ -416,12 +416,6 @@ public class GtkEtoPlatform : EtoPlatform
         }
     }
 
-    public override void ConfigureDonateButton(Button button)
-    {
-        var native = (GTK.Button) button.ToNative();
-        native.StyleContext.AddClass("donate-button");
-    }
-
     public override MessageDialogResult ShowMessageDialog(Window? owner, MessageDialogOptions options)
     {
         var dialog = new GTK.MessageDialog((GTK.Window?) (owner ?? DefaultDialogOwner)?.ControlObject,

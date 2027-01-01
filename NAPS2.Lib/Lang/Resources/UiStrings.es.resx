@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Iconos de:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Comprobar si hay actualizaciones</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>Aceptar</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Donar</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Perfiles</value>
@@ -226,7 +220,7 @@
     <value>Aplicación</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Permitir sólo una sola instancia de NAPS2</value>
+    <value>Permitir sólo una sola instancia de Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Acerca de</value>
@@ -364,13 +358,10 @@
     <value>Ejecutar en segundo plano</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>No es otro escáner PDF</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Ajustes de OCR</value>
@@ -745,7 +736,7 @@
     <value>Tiempo entre escaneos (segundos):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Cargar imágenes en NAPS2</value>
+    <value>Cargar imágenes en Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Guardar en un único archivo</value>
@@ -781,7 +772,7 @@
     <value>Compartir escáner</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Los escáneres compartidos se pueden utilizar desde otros ordenadores de la red local seleccionando "ESCL Driver" en la configuración del perfil NAPS2 del resto de equipos.</value>
+    <value>Los escáneres compartidos se pueden utilizar desde otros ordenadores de la red local seleccionando "ESCL Driver" en la configuración del perfil Papel del resto de equipos.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Configuración de Escáner Compartido</value>
@@ -790,7 +781,7 @@
     <value>¿Estás seguro de que quieres dejar de compartir {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Compartir incluso cuando NAPS2 esté cerrado</value>
+    <value>Compartir incluso cuando Papel esté cerrado</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Varios idiomas...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Barra lateral</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>¿No encuentras tu escáner? Lee las limitaciones del Flatpak NAPS2.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Atajos del teclado</value>

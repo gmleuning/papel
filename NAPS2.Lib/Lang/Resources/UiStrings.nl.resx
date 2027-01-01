@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Pictogrammen van:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Controleer op updates</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Opnieuw</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Doneren</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profielen</value>
@@ -226,7 +220,7 @@
     <value>Toepassing</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Slechts één NAPS2-instantie toestaan</value>
+    <value>Slechts één Papel-instantie toestaan</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Over</value>
@@ -364,13 +358,10 @@
     <value>Op de achtergrond uitvoeren</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>OCR-instellingen</value>
@@ -745,7 +736,7 @@
     <value>Tijd tussen scans (seconden):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Afbeeldingen laden in NAPS2</value>
+    <value>Afbeeldingen laden in Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Opslaan naar één bestand</value>
@@ -781,7 +772,7 @@
     <value>Gedeelde scanner</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Gedeelde scanners kunnen worden gebruikt vanaf andere computers op het lokale netwerk door "ESCL-driver" te selecteren in de NAPS2-profielinstellingen van de andere computer.</value>
+    <value>Gedeelde scanners kunnen worden gebruikt vanaf andere computers op het lokale netwerk door "ESCL-driver" te selecteren in de Papel-profielinstellingen van de andere computer.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Instellingen gedeelde scanner</value>
@@ -790,7 +781,7 @@
     <value>Weet u zeker dat u wilt stoppen met het delen van {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Delen zelfs als NAPS2 gesloten is</value>
+    <value>Delen zelfs als Papel gesloten is</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Meerdere talen...</value>
@@ -852,9 +843,6 @@
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Zijbalk</value>
   </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Kunt u uw scanner niet vinden? Lees dan over de beperkingen van NAPS2 Flatpak.</value>
-  </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Sneltoetsen</value>
   </data>
@@ -892,7 +880,7 @@
     <value>Bewerken met...</value>
   </data>
   <data name="ErrorStartingApplication" xml:space="preserve">
-    <value>Fout bij starten van NAPS2 {0}</value>
+    <value>Fout bij starten van Papel {0}</value>
   </data>
   <data name="StopScannerSharing" xml:space="preserve">
     <value>Scanner delen stoppen</value>

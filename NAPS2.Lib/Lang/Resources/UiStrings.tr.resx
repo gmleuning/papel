@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Simgeler:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Güncellemeleri denetle</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>Tamam</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Bağış Yap</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profiller</value>
@@ -226,7 +220,7 @@
     <value>Uygulama</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Yalnızca tek NAPS2 örneğine izin ver</value>
+    <value>Yalnızca tek Papel örneğine izin ver</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Hakkında</value>
@@ -364,13 +358,10 @@
     <value>Arka Planda Çalıştır</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>OKT Kurulumu</value>
@@ -745,7 +736,7 @@
     <value>Taramalar arası zaman (saniye):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Resimleri NAPS2'ye yükle</value>
+    <value>Resimleri Papel'ye yükle</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Tek dosyaya kaydet</value>
@@ -781,7 +772,7 @@
     <value>Tarayıcı Paylaşımı</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Paylaşılan tarayıcılar, yerel ağdaki diğer bilgisayarların NAPS2 profil ayarlarında "ESCL Sürücüsü" seçilerek kullanılabilir.</value>
+    <value>Paylaşılan tarayıcılar, yerel ağdaki diğer bilgisayarların Papel profil ayarlarında "ESCL Sürücüsü" seçilerek kullanılabilir.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Paylaşılan Tarayıcı Ayarları</value>
@@ -790,7 +781,7 @@
     <value>Paylaşımı durdurmak istediğinize emin misiniz {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>NAPS2 kapalıyken de paylaş</value>
+    <value>Papel kapalıyken de paylaş</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Çoklu Dil...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Kenar çubuğu</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Tarayıcınızı bulamıyor musunuz? NAPS2 Flatpak'ın kısıtlamalarını okuyun.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Klavye Kısayolları</value>

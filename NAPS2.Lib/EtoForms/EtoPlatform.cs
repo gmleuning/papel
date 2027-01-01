@@ -75,8 +75,6 @@ public abstract class EtoPlatform
     public abstract void SetScrollContentSize(Control scrollContainer, Size size);
     public abstract int GetVerticalScrollBarWidth(Control scrollContainer);
 
-    public abstract void ConfigureDonateButton(Button button);
-
     public virtual DialogButtonOrder ButtonOrder => DialogButtonOrder.PrimarySecondaryClose;
 
     public abstract MessageDialogResult ShowMessageDialog(Window? owner, MessageDialogOptions options);

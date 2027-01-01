@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Ikonok forrása:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Frissítések ellenőrzése</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Újra</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Adományozás</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profilok</value>
@@ -226,7 +220,7 @@
     <value>Alkalmazás</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Csak egyetlen NAPS2 példány lehet nyitva</value>
+    <value>Csak egyetlen Papel példány lehet nyitva</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Névjegy</value>
@@ -364,13 +358,10 @@
     <value>Futtatás a háttérben</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Karakterfelismerés beállítás</value>
@@ -745,7 +736,7 @@
     <value>Beolvasások közötti idő (másodperc):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Képek betöltése a NAPS2-be</value>
+    <value>Képek betöltése a Papel-be</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Mentés egyetlen fájlba</value>
@@ -781,7 +772,7 @@
     <value>Lapolvasó megosztása</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>A megosztott lapolvasók a helyi hálózat más számítógépeiről is használhatók, ha a másik számítógép NAPS2 profilbeállításaiban kiválasztja az "ESCL illesztőprogramot".</value>
+    <value>A megosztott lapolvasók a helyi hálózat más számítógépeiről is használhatók, ha a másik számítógép Papel profilbeállításaiban kiválasztja az "ESCL illesztőprogramot".</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Megosztott lapolvasó beállítások</value>
@@ -790,7 +781,7 @@
     <value>Biztos benne, hogy nem szeretné többé megosztani a {0} lapolvasót?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Megosztás akkor is, ha a NAPS2 be van zárva</value>
+    <value>Megosztás akkor is, ha a Papel be van zárva</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Több nyelv...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Oldalsáv</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Nem találja a lapolvasóját? Olvasson a NAPS2 Flatpak korlátairól.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Billentyűparancsok</value>

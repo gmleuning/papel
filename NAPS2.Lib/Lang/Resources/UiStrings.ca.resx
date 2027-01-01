@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Icones de:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Comprova si hi ha actualitzacions</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>D'acord</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Reintenta</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Donació</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Perfils</value>
@@ -226,7 +220,7 @@
     <value>Aplicació</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Permet només una única instància del NAPS2</value>
+    <value>Permet només una única instància del Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Quant a</value>
@@ -364,13 +358,10 @@
     <value>Executa en rerefons</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>(Not Another PDF Scanner)</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Configuració de l'OCR</value>
@@ -745,7 +736,7 @@
     <value>Temps entre escanejos (segons):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Carrega les imatges al NAPS2</value>
+    <value>Carrega les imatges al Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Desa en un únic fitxer</value>
@@ -781,7 +772,7 @@
     <value>Compartició d'escàner</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Els escàners compartits es poden utilitzar des d'altres ordinadors de la xarxa local seleccionant «Controlador ESCL» a la configuració del perfil NAPS2 de l'altre ordinador.</value>
+    <value>Els escàners compartits es poden utilitzar des d'altres ordinadors de la xarxa local seleccionant «Controlador ESCL» a la configuració del perfil Papel de l'altre ordinador.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Configuració de l'escàner compartit</value>
@@ -790,7 +781,7 @@
     <value>Segur que voleu aturar la compartició de {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Comparteix fins i tot quan NAPS2 és tancat</value>
+    <value>Comparteix fins i tot quan Papel és tancat</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Diversos idiomes...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Barra lateral</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>No trobeu el vostre escàner? Informeu-vos de les limitacions del NAPS2 en versió Flatpak.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Dreceres de teclat</value>

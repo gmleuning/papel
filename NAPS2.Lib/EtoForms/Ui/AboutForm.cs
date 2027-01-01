@@ -3,33 +3,21 @@ using Eto.Forms;
 using NAPS2.EtoForms.Layout;
 using NAPS2.EtoForms.Widgets;
 using NAPS2.Scan;
-using NAPS2.Update;
 
 namespace NAPS2.EtoForms.Ui;
 
 public class AboutForm : EtoDialogBase
 {
-    private const string NAPS2_HOMEPAGE = "https://www.naps2.com";
     private const string ICONS_HOMEPAGE = "https://web.archive.org/web/20230301031953/https://www.fatcow.com/free-icons";
     private const string ICONS_HOMEPAGE_LABEL = "FatCow";
-    private const string DONATE_URL = "https://www.naps2.com/donate?src=about";
 
-    private readonly Button _donateButton;
-    private readonly IUpdateChecker _updateChecker;
     private readonly CheckBox _enableDebugLogging = C.CheckBox(UiStrings.EnableDebugLogging);
 
-    public AboutForm(Naps2Config config, IUpdateChecker updateChecker, ScanningContext scanningContext)
+    public AboutForm(Naps2Config config, ScanningContext scanningContext)
         : base(config)
     {
         Title = UiStrings.AboutFormTitle;
         IconName = "information";
-
-        _donateButton = C.Button(UiStrings.Donate, () => ProcessHelper.OpenUrl(DONATE_URL));
-        _donateButton.BackgroundColor = Color.FromRgb(0xfeda96);
-        _donateButton.TextColor = Color.FromRgb(0x1b464e);
-        _donateButton.Font = new Font(_donateButton.Font.Family, _donateButton.Font.Size * 11 / 10,
-            FontStyle.Italic | FontStyle.Bold);
-        EtoPlatform.Current.ConfigureDonateButton(_donateButton);
 
         _enableDebugLogging.Checked = config.Get(c => c.EnableDebugLogging);
         _enableDebugLogging.CheckedChanged += (_, _) =>
@@ -38,8 +26,6 @@ public class AboutForm : EtoDialogBase
             NLogConfig.EnvDebugLogging = _enableDebugLogging.IsChecked();
             scanningContext.WorkerFactory?.RecreateSpareWorkers();
         };
-
-        _updateChecker = updateChecker;
     }
 
     protected override void BuildLayout()
@@ -52,20 +38,9 @@ public class AboutForm : EtoDialogBase
             L.Column(new ImageView { Image = Icons.scanner_128.ToEtoImage() }).Padding(right: 4),
             L.Column(
                 C.NoWrap(AssemblyHelper.Product),
-                L.Row(
-                    L.Column(
-                        C.NoWrap(string.Format(UiStrings.Version, AssemblyHelper.Version)),
-                        C.UrlLink(NAPS2_HOMEPAGE)
-                    ),
-                    Config.Get(c => c.HiddenButtons).HasFlag(ToolbarButtons.Donate)
-                        ? C.None()
-                        : L.Column(
-                            C.Filler(),
-                            _donateButton
-                        ).Padding(left: 10)
-                ),
-                GetUpdateWidget(),
+                C.NoWrap(string.Format(UiStrings.Version, AssemblyHelper.Version)),
                 C.TextSpace(),
+                // The GPL requires keeping this notice
                 C.NoWrap(string.Format(UiStrings.CopyrightFormat, AssemblyHelper.COPYRIGHT_YEARS)),
                 Config.AppLocked.Has(c => c.EnableDebugLogging)
                     ? C.None()
@@ -83,15 +58,5 @@ public class AboutForm : EtoDialogBase
                 )
             )
         );
-    }
-
-    private LayoutElement GetUpdateWidget()
-    {
-#if MSI
-        return C.None();
-#else
-        if (!OperatingSystem.IsWindows()) return C.None();
-        return new UpdateCheckWidget(_updateChecker, Config);
-#endif
     }
 }

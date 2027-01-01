@@ -330,17 +330,8 @@
   <data name="CancelBatch" xml:space="preserve">
     <value>Cancel Batch</value>
   </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Can't find your scanner? Read about limitations of the NAPS2 Flatpak.</value>
-  </data>
   <data name="Change" xml:space="preserve">
     <value>Change</value>
-  </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Check for updates</value>
-  </data>
-  <data name="CheckingForUpdates" xml:space="preserve">
-    <value>Checking...</value>
   </data>
   <data name="ChooseDevice" xml:space="preserve">
     <value>Choose device</value>
@@ -535,12 +526,6 @@ Or click and drag to draw a line aligned with the page (vertically or horizontal
   </data>
   <data name="DocumentCorrection" xml:space="preserve">
     <value>Document Correction</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Donate</value>
-  </data>
-  <data name="DonatePrompt" xml:space="preserve">
-    <value>NAPS2 is completely free. Consider making a donation.</value>
   </data>
   <data name="Done" xml:space="preserve">
     <value>Done</value>
@@ -791,9 +776,6 @@ Or click and drag to draw a line aligned with the page (vertically or horizontal
   <data name="InsertKey" xml:space="preserve">
     <value>Insert</value>
   </data>
-  <data name="Install" xml:space="preserve">
-    <value>Install {0}</value>
-  </data>
   <data name="Interface" xml:space="preserve">
     <value>Interface</value>
   </data>
@@ -827,14 +809,11 @@ Or click and drag to draw a line aligned with the page (vertically or horizontal
   <data name="Language" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="LeaveAReview" xml:space="preserve">
-    <value>Leave a Review</value>
-  </data>
   <data name="LeftArrowKey" xml:space="preserve">
     <value>Left</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Load images into NAPS2</value>
+    <value>Load images into Papel</value>
   </data>
   <data name="MakePdfsSearchable" xml:space="preserve">
     <value>Make PDFs searchable using OCR</value>
@@ -910,13 +889,10 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Name (optional)</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="New" xml:space="preserve">
     <value>New</value>
@@ -944,9 +920,6 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   </data>
   <data name="NotNow" xml:space="preserve">
     <value>Not Now</value>
-  </data>
-  <data name="NoUpdates" xml:space="preserve">
-    <value>No updates available.</value>
   </data>
   <data name="NumberOfScansLabel" xml:space="preserve">
     <value>Number of scans:</value>
@@ -1170,9 +1143,6 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   <data name="Revert" xml:space="preserve">
     <value>Revert</value>
   </data>
-  <data name="ReviewPrompt" xml:space="preserve">
-    <value>Like NAPS2?</value>
-  </data>
   <data name="RightArrowKey" xml:space="preserve">
     <value>Right</value>
   </data>
@@ -1270,7 +1240,7 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Scanner Sharing</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Shared scanners can be used from other computers on the local network by selecting "ESCL Driver" in the other computer's NAPS2 profile settings.</value>
+    <value>Shared scanners can be used from other computers on the local network by selecting "ESCL Driver" in the other computer's Papel profile settings.</value>
   </data>
   <data name="ScanProgressPage" xml:space="preserve">
     <value>Scanning page {0}...</value>
@@ -1324,7 +1294,7 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Share</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Share even when NAPS2 is closed</value>
+    <value>Share even when Papel is closed</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Shared Scanner Settings</value>
@@ -1351,7 +1321,7 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Show "Profiles" toolbar</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Only allow a single NAPS2 instance</value>
+    <value>Only allow a single Papel instance</value>
   </data>
   <data name="SinglePageFiles" xml:space="preserve">
     <value>Single page files</value>
@@ -1460,21 +1430,6 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   </data>
   <data name="UpArrowKey" xml:space="preserve">
     <value>Up</value>
-  </data>
-  <data name="UpdateAvailable" xml:space="preserve">
-    <value>An update is available.</value>
-  </data>
-  <data name="UpdateCheckDisabled" xml:space="preserve">
-    <value>Update checking is disabled.</value>
-  </data>
-  <data name="UpdateError" xml:space="preserve">
-    <value>An error occurred when trying to install the update.</value>
-  </data>
-  <data name="UpdateProgress" xml:space="preserve">
-    <value>Update Progress</value>
-  </data>
-  <data name="Updating" xml:space="preserve">
-    <value>Updating...</value>
   </data>
   <data name="UploadingEmail" xml:space="preserve">
     <value>Uploading email...</value>

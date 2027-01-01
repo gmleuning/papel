@@ -11,8 +11,8 @@
     <!-- Application.ThemeMode (Fluent) is still marked experimental -->
     <NoWarn>$(NoWarn);WPF0001;NU1701</NoWarn>
 
-    <Title>NAPS2 - Not Another PDF Scanner</Title>
-    <Product>NAPS2 - Not Another PDF Scanner</Product>
+    <Title>Papel</Title>
+    <Product>Papel</Product>
     <Configurations>Debug;Release;DebugLang</Configurations>
   </PropertyGroup>
 

@@ -7,7 +7,6 @@ using NAPS2.Ocr;
 using NAPS2.Papel;
 using NAPS2.Pdf;
 using NAPS2.Scan;
-using NAPS2.Update;
 
 namespace NAPS2.Modules;
 
@@ -27,7 +26,6 @@ public class GuiModule : Module
         builder.RegisterType<Notify>().As<INotify>();
         builder.RegisterType<Notify>().As<ISaveNotify>();
         builder.RegisterType<DesktopController>().AsSelf().SingleInstance();
-        builder.RegisterType<UpdateChecker>().As<IUpdateChecker>();
         builder.RegisterType<ExportController>().As<IExportController>();
         builder.RegisterType<DesktopSubFormController>().As<IDesktopSubFormController>().SingleInstance();
         builder.RegisterType<DesktopFormProvider>().AsSelf().SingleInstance();

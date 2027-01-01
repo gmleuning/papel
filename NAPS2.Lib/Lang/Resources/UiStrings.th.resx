@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>ไอค่อน จาก:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>ตรวจสอบการอัปเดต</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>ตกลง</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>บริจาค</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>โปรไฟล์</value>
@@ -226,7 +220,7 @@
     <value>แอปพลิเคชัน</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Only allow a single NAPS2 instance</value>
+    <value>Only allow a single Papel instance</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>เกี่ยวกับ</value>
@@ -364,13 +358,10 @@
     <value>ทำงานอยู่เบื้องหลัง</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>ตั้งค่า OCR</value>
@@ -745,7 +736,7 @@
     <value>ระยะเวลารอก่อนสแกนแผ่นถัดไป (วินาที):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>โหลดรูปเข้าสู่ NAPS2</value>
+    <value>โหลดรูปเข้าสู่ Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>บันทึกเป็นไฟล์เดียว</value>
@@ -781,7 +772,7 @@
     <value>Scanner Sharing</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Scanner ที่ถูกแชร์สามารถใช้งานจากคอมพิวเตอร์เครื่องอื่นที่อยู่ในเครือข่ายในที่เดียวกันด้วยการเลือก "ESCL Driver" โปรไฟล์ของ NAPS2 ในคอมพิวเตอร์เครื่องอื่น</value>
+    <value>Scanner ที่ถูกแชร์สามารถใช้งานจากคอมพิวเตอร์เครื่องอื่นที่อยู่ในเครือข่ายในที่เดียวกันด้วยการเลือก "ESCL Driver" โปรไฟล์ของ Papel ในคอมพิวเตอร์เครื่องอื่น</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>แชร์การตั้งค่า Scanner</value>
@@ -790,7 +781,7 @@
     <value>คุณแน่ใจหรือไม่ว่าต้องการหยุดแชร์ {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>แชร์ แม้ว่า NAPS2 จะถูกปิดอยู่</value>
+    <value>แชร์ แม้ว่า Papel จะถูกปิดอยู่</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>หลายภาษา...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>แถบด้านข้าง</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>ไม่พบเครื่องสแกนของคุณ? สามารถอ่านข้อมูลเพิ่มเติมเกี่ยวกับข้อจำกัดของ NAPS2 Flatpak ได้ที่นี่</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>คีย์บอร์ดลัด</value>

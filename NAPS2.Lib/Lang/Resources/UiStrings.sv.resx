@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Ikoner från:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Sök efter uppdateringar</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Försök igen</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Donera</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profiler</value>
@@ -226,7 +220,7 @@
     <value>Applikation</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Tillåt endast en NAPS2-instans</value>
+    <value>Tillåt endast en Papel-instans</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Om</value>
@@ -364,13 +358,10 @@
     <value>Körs i bakgrunden</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 − {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>OCR-installation</value>
@@ -745,7 +736,7 @@
     <value>Tid mellan skanningar (sekunder):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Läs in bilder i NAPS2</value>
+    <value>Läs in bilder i Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Spara som en fil</value>
@@ -781,7 +772,7 @@
     <value>Skannerdelning</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Det går att använda delade skannrar från andra datorer på det lokala nätverket genom att välja "ESCL-drivrutin" i NAPS2:s profilinställningar på den andra datorn.</value>
+    <value>Det går att använda delade skannrar från andra datorer på det lokala nätverket genom att välja "ESCL-drivrutin" i Papel:s profilinställningar på den andra datorn.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Inställningar för delad skanner</value>
@@ -790,7 +781,7 @@
     <value>Är du säker på att du vill sluta dela {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Dela också när NAPS2 är stängt</value>
+    <value>Dela också när Papel är stängt</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Flera språk...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Sidofält</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Hittar du inte din skanner? Läs om begränsningar i NAPS2 som Flatpak.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Kortkommandon</value>

@@ -39,8 +39,6 @@ public static class Program
             .Add<PullTranslationsOptions, PullTranslationsCommand>()
             .Add<LangOptions, LangCommand>()
             .Add<SetVersionOptions, SetVersionCommand>()
-            .Add<WebsiteUpdateOptions, WebsiteUpdateCommand>()
-            .Add<UploadOptions, UploadCommand>()
             .Add<DocOptions, DocCommand>()
             .Add<SaneOptsOptions, SaneOptsCommand>()
             .Add<LocalSdkOptions, LocalSdkCommand>();

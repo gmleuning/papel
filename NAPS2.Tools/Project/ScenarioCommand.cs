@@ -129,7 +129,7 @@ public class ScenarioCommand : ICommand<ScenarioOptions>
         {
             project = ProjectHelper.GetWindowsAppProject(app);
             exePath = Path.Combine(Paths.SolutionRoot, project, "bin", "Debug", "net11.0-windows", $"win-{arch}",
-                "NAPS2.exe");
+                project == "NAPS2.App.Wpf" ? "NAPS2.exe" : "Papel.exe");
         }
         else if (OperatingSystem.IsMacOS())
         {

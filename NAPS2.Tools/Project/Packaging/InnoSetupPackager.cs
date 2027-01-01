@@ -58,7 +58,6 @@ public static class InnoSetupPackager
 
         var archLines = new StringBuilder();
         archLines.AppendLine($"ArchitecturesInstallIn64BitMode={arch}");
-        template = template.Replace("; !clean32", @"Type: filesandordirs; Name: ""{commonpf32}\NAPS2""");
         archLines.AppendLine($"ArchitecturesAllowed={arch}");
         template = template.Replace("; !arch", archLines.ToString());
 

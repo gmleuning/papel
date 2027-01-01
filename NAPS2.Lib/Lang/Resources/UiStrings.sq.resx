@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Ikonat nga:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Kontrollo për përditësime</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Dhuro</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profilet</value>
@@ -226,7 +220,7 @@
     <value>Приложение</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Lejo vetëm një instancë të NAPS2</value>
+    <value>Lejo vetëm një instancë të Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Rreth</value>
@@ -364,13 +358,10 @@
     <value>Ekzekuto në sfond</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Konfigurimi i OCR</value>
@@ -745,7 +736,7 @@
     <value>Koha ndërmjet skanimeve (sekonda):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Ngarko imazhet në NAPS2</value>
+    <value>Ngarko imazhet në Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Ruaj në skedar të vetëm</value>
@@ -781,7 +772,7 @@
     <value>Disponueshmëria e skanerit</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Skanerat e disponueshëm në rrjet mund të përdoren nga kompjuterat e tjerë në rrjetin lokal duke zgjedhur "Drajveri i ESCL" në cilësimet e profilit të NAPS2.</value>
+    <value>Skanerat e disponueshëm në rrjet mund të përdoren nga kompjuterat e tjerë në rrjetin lokal duke zgjedhur "Drajveri i ESCL" në cilësimet e profilit të Papel.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Cilësimet e skanerit të disponueshëm</value>
@@ -790,7 +781,7 @@
     <value>Je i sigurt se dëshiron të ndalosh disponueshmërinë e {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Bëje të disponueshme edhe kur NAPS2 është i mbyllur</value>
+    <value>Bëje të disponueshme edhe kur Papel është i mbyllur</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Shumë gjuhë...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Rreshti anësor</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Nuk mund të gjeni skanerin? Lexoni rreth kufizimeve të NAPS2 Flatpak.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Shkurtimet nga tastiera</value>

@@ -32,7 +32,6 @@ public class WindowsApplicationLifecycle : ApplicationLifecycle
 
         bool silent = args.Any(x => x.Equals("/Silent", StringComparison.InvariantCultureIgnoreCase));
         bool noElevation = args.Any(x => x.Equals("/NoElevation", StringComparison.InvariantCultureIgnoreCase));
-        bool failedUpdate = args.Any(x => x.Equals("/FailedUpdate", StringComparison.InvariantCultureIgnoreCase));
 
         // Utility function to send a message to the user (if /Silent is not specified)
         void Out(string message)
@@ -61,11 +60,6 @@ public class WindowsApplicationLifecycle : ApplicationLifecycle
                 }
                 throw;
             }
-        }
-
-        if (failedUpdate)
-        {
-            Out(UiStrings.UpdateError);
         }
 
         // Let StillImage figure out what it should do from the command-line args

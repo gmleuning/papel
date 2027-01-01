@@ -8,7 +8,6 @@ namespace NAPS2.EtoForms.Ui;
 
 public class AutoSaveSettingsForm : EtoDialogBase
 {
-    private const string PATCH_CODE_INFO_URL = "https://www.naps2.com/doc/batch-scan#patch-t";
 
     private readonly FilePathWithPlaceholders _filePath;
     private readonly CheckBox _promptForFilePath = new() { Text = UiStrings.PromptForFilePath };
@@ -67,7 +66,6 @@ public class AutoSaveSettingsForm : EtoDialogBase
             _filePerPage,
             _filePerScan,
             _separateByPatchT,
-            C.UrlLink(PATCH_CODE_INFO_URL, UiStrings.MoreInfo),
             C.Spacer(),
             C.Spacer(),
             _clearAfterSaving,

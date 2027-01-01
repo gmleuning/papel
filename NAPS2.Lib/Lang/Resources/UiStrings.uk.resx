@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Піктограми від:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Перевірити наявність оновлень</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Повторити</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Підтримати проєкт</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Профілі</value>
@@ -226,7 +220,7 @@
     <value>Програма</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Дозволити лише один примірник NAPS2</value>
+    <value>Дозволити лише один примірник Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Про програму</value>
@@ -364,13 +358,10 @@
     <value>Виконувати у фоновому режимі</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Налаштування розпізнавання</value>
@@ -745,7 +736,7 @@
     <value>Затримка між скануванням (у секундах):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Завантажити зображення в NAPS2</value>
+    <value>Завантажити зображення в Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Зберегти в один файл</value>
@@ -781,7 +772,7 @@
     <value>Спільний доступ до сканера</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Сканери зі спільним доступом можна використовувати з інших комп’ютерів у локальній мережі, вибравши «Драйвер ESCL» у параметрах профілю NAPS2 на іншому комп’ютері.</value>
+    <value>Сканери зі спільним доступом можна використовувати з інших комп’ютерів у локальній мережі, вибравши «Драйвер ESCL» у параметрах профілю Papel на іншому комп’ютері.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Параметри спільного доступу до сканера</value>
@@ -790,7 +781,7 @@
     <value>Ви впевнені, що хочете скасувати спільний доступ до {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Надавати спільний доступ, навіть коли NAPS2 закрито</value>
+    <value>Надавати спільний доступ, навіть коли Papel закрито</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Кілька мов...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Бічна панель</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Не вдається знайти сканер? Ознайомтеся з обмеженнями Flatpak-версії NAPS2.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Клавіатурні скорочення</value>

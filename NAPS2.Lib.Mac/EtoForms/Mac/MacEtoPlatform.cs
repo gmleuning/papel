@@ -344,12 +344,6 @@ public class MacEtoPlatform : EtoPlatform
 
     public override float GetScaleFactor(Window window) => 2f;
 
-    public override void ConfigureDonateButton(Button button)
-    {
-        var native = (NSButton) button.ToNative();
-        native.Bordered = false;
-    }
-
     public override MessageDialogResult ShowMessageDialog(Window? owner, MessageDialogOptions options)
     {
         var alert = new NSAlert

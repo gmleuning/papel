@@ -7,10 +7,12 @@ public class WindowsAppTestTarget : IAppTestTarget
             ? project
             : "NAPS2.App.WinForms";
 
+    private static string GuiExe => AppProject == "NAPS2.App.Wpf" ? "NAPS2.exe" : "Papel.exe";
+
     public AppTestExe Console => GetAppTestExe(AppProject, "NAPS2.Console.exe", "win-x64");
-    public AppTestExe Gui => GetAppTestExe(AppProject, "NAPS2.exe", "win-x64");
+    public AppTestExe Gui => GetAppTestExe(AppProject, GuiExe, "win-x64");
     public AppTestExe Worker => GetAppTestExe("NAPS2.App.Worker", "NAPS2.Worker.exe", "win-x86");
-    public AppTestExe Server => GetAppTestExe(AppProject, "NAPS2.exe", "win-x64", "server");
+    public AppTestExe Server => GetAppTestExe(AppProject, GuiExe, "win-x64", "server");
     public bool IsWindows => true;
 
     private AppTestExe GetAppTestExe(string project, string exeName, string arch, string argPrefix = null)

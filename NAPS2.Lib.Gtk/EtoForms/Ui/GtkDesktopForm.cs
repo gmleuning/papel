@@ -89,8 +89,6 @@ public class GtkDesktopForm : DesktopForm
             .settings-navigator { background-color: @theme_base_color; border: 1px solid @borders; border-radius: 8px; padding: 4px; }
             .settings-navigator row { padding: 8px 10px; border-radius: 6px; }
             .link { padding: 0; }
-            .donate-button { border: 1px solid #fbad5f; background: #feda96; }
-            .donate-button:hover { background: #eeca86; }
             .zoom-button { background: " + bgColor + @"; border: 1px solid " + brdColor + @"; border-radius: 0; }
         ");
         StyleContext.AddProviderForScreen(Gdk.Screen.Default, cssProvider, 800);

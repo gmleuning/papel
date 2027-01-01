@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Icoane din:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Verificare actualizări</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>Ok</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Donează</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profiluri</value>
@@ -226,7 +220,7 @@
     <value>Aplicație</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Permite doar o singură instanță NAPS2</value>
+    <value>Permite doar o singură instanță Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Despre</value>
@@ -364,13 +358,10 @@
     <value>Rulează în fundal</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Nici alt scaner PDF</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Configurează OCR</value>
@@ -745,7 +736,7 @@
     <value>Durată între scanări (secunde):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Încarcă imagini în NAPS2</value>
+    <value>Încarcă imagini în Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Salvează într-un singur fișier</value>
@@ -781,7 +772,7 @@
     <value>Distribuire scaner</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Scanerele partajate pot fi utilizate de alte calculatoare din rețeaua locală selectând "ESCL Driver" din setările de profil ale celorlalte calculatoare NAPS2.</value>
+    <value>Scanerele partajate pot fi utilizate de alte calculatoare din rețeaua locală selectând "ESCL Driver" din setările de profil ale celorlalte calculatoare Papel.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Setări scaner partajat</value>
@@ -790,7 +781,7 @@
     <value>Ești sigur că vrei să oprești distribuirea {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Distribuie chiar și atunci când NAPS2 este închis</value>
+    <value>Distribuie chiar și atunci când Papel este închis</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Limbi multiple...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Bară laterală</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Nu îți găsești scanerul? Citește despre limitările NAPS2 Flatpak.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Comenzi rapide tastatură</value>

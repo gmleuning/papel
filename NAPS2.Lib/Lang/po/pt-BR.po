@@ -177,10 +177,6 @@ msgstr "Ocorreu um erro ao tentar autorizar."
 msgid "An error occurred when trying to auto save."
 msgstr "Ocorreu um erro ao tentar salvar automaticamente."
 
-#: MiscResources.resx$UpdateError$Message
-msgid "An error occurred when trying to install the update."
-msgstr "Ocorreu um erro ao tentar instalar a atualização."
-
 #: MiscResources.resx$ErrorSaving$Message
 msgid "An error occurred when trying to save the file."
 msgstr "Ocorreu um erro ao tentar salvar o arquivo."
@@ -205,10 +201,6 @@ msgstr "Uma operação está em andamento. Tem certeza de que deseja sair e canc
 #: MiscResources.resx$BatchError$Message
 msgid "An unknown error occurred during the batch scan."
 msgstr "Ocorreu um erro desconhecido durante a digitalização em lote."
-
-#: MiscResources.resx$UpdateAvailable$Message
-msgid "An update is available."
-msgstr "Uma atualização está disponível."
 
 #: UiStrings.resx$AppleDriver$Message
 msgid "Apple Driver"
@@ -385,10 +377,6 @@ msgstr ""
 msgid "CCITT4"
 msgstr "CCITT4"
 
-#: UiStrings.resx$CantFindScannerFlatpak$Message
-msgid "Can't find your scanner? Read about limitations of the NAPS2 Flatpak."
-msgstr "Não consegue encontrar seu scanner? Leia sobre as limitações do NAPS2 Flatpak."
-
 #: MiscResources.resx$Cancel$Message
 #: UiStrings.resx$Cancel$Message
 msgid "Cancel"
@@ -409,14 +397,6 @@ msgstr "Centralizado"
 #: UiStrings.resx$Change$Message
 msgid "Change"
 msgstr "Alterar"
-
-#: UiStrings.resx$CheckForUpdates$Message
-msgid "Check for updates"
-msgstr "Verificar atualizações"
-
-#: MiscResources.resx$CheckingForUpdates$Message
-msgid "Checking..."
-msgstr "Verificando..."
 
 #: UiStrings.resx$EmailProviderFormTitle$Message
 msgid "Choose Email Provider"
@@ -618,11 +598,6 @@ msgstr "Nome para exibição:"
 #: UiStrings.resx$DocumentCorrection$Message
 msgid "Document Correction"
 msgstr "Correção de Documento"
-
-#: MiscResources.resx$Donate$Message
-#: UiStrings.resx$Donate$Message
-msgid "Donate"
-msgstr "Doar"
 
 #: UiStrings.resx$Done$Message
 msgid "Done"
@@ -872,10 +847,6 @@ msgstr "Importando..."
 msgid "Insert"
 msgstr ""
 
-#: MiscResources.resx$Install$Message
-msgid "Install {0}"
-msgstr "Instalar {0}"
-
 #: UiStrings.resx$Interface$Message
 msgid "Interface"
 msgstr "Interface"
@@ -920,10 +891,6 @@ msgstr "LZW"
 msgid "Language"
 msgstr "Idioma"
 
-#: MiscResources.resx$LeaveAReview$Message
-msgid "Leave a Review"
-msgstr "Deixe uma avaliação"
-
 #: SettingsResources.resx$DockStyle_Left$Message
 #: SettingsResources.resx$HorizontalAlign_Left$Message
 #: UiStrings.resx$LeftArrowKey$Message
@@ -938,13 +905,9 @@ msgstr "Legado (UI nativa apenas)"
 msgid "Light"
 msgstr "Claro"
 
-#: MiscResources.resx$ReviewPrompt$Message
-msgid "Like NAPS2?"
-msgstr "Gosta do NAPS2?"
-
 #: UiStrings.resx$LoadIn$Message
-msgid "Load images into NAPS2"
-msgstr "Carregar imagens em NAPS2"
+msgid "Load images into Papel"
+msgstr "Carregar imagens em Papel"
 
 #: UiStrings.resx$MakePdfsSearchable$Message
 msgid "Make PDFs searchable using OCR"
@@ -1054,16 +1017,8 @@ msgstr "Múltiplas digitalizações (Solicitar confirmação entre cada uma)"
 #: MiscResources.resx$NAPS2$Message
 #: SdkResources.resx$NAPS2$Message
 #: UiStrings.resx$Naps2$Message
-msgid "NAPS2"
-msgstr "NAPS2"
-
-#: UiStrings.resx$Naps2TitleFormat$Message
-msgid "NAPS2 - {0}"
-msgstr "NAPS2 - {0}"
-
-#: MiscResources.resx$DonatePrompt$Message
-msgid "NAPS2 is completely free. Consider making a donation."
-msgstr "NAPS2 é totalmente gratuito. Considere fazer uma doação."
+msgid "Papel"
+msgstr "Papel"
 
 #: UiStrings.resx$NameOptional$Message
 msgid "Name (optional)"
@@ -1116,17 +1071,13 @@ msgstr "Nenhum provedor selecionado."
 msgid "No scanning device was found."
 msgstr "Nenhum scanner foi encontrado."
 
-#: MiscResources.resx$NoUpdates$Message
-msgid "No updates available."
-msgstr "Nenhuma atualização disponível."
-
 #: SettingsResources.resx$TiffComp_None$Message
 msgid "None"
 msgstr "Nenhuma"
 
 #: UiStrings.resx$Naps2FullName$Message
-msgid "Not Another PDF Scanner"
-msgstr "Not Another PDF Scanner"
+msgid "Papel"
+msgstr "Papel"
 
 #: UiStrings.resx$NotNow$Message
 msgid "Not Now"
@@ -1185,8 +1136,8 @@ msgid "One or more files could not be downloaded."
 msgstr "Um ou mais arquivos podem não ter sido baixados."
 
 #: UiStrings.resx$SingleInstanceDesc$Message
-msgid "Only allow a single NAPS2 instance"
-msgstr "Permitir apenas uma instância do NAPS2"
+msgid "Only allow a single Papel instance"
+msgstr "Permitir apenas uma instância do Papel"
 
 #: UiStrings.resx$OpenFolder$Message
 msgid "Open Folder"
@@ -1638,16 +1589,16 @@ msgid "Share"
 msgstr "Compartilhar"
 
 #: UiStrings.resx$ShareAsService$Message
-msgid "Share even when NAPS2 is closed"
-msgstr "Compartilhar mesmo quando o NAPS2 estiver fechado"
+msgid "Share even when Papel is closed"
+msgstr "Compartilhar mesmo quando o Papel estiver fechado"
 
 #: UiStrings.resx$SharedDeviceFormTitle$Message
 msgid "Shared Scanner Settings"
 msgstr "Configurações do Scanner Compartilhado"
 
 #: UiStrings.resx$ScannerSharingIntro$Message
-msgid "Shared scanners can be used from other computers on the local network by selecting \"ESCL Driver\" in the other computer's NAPS2 profile settings."
-msgstr "Scanners compartilhados podem ser usados a partir de outros computadores na rede local selecionando \"Driver ESCL\" nas configurações de perfil NAPS2 do outro computador."
+msgid "Shared scanners can be used from other computers on the local network by selecting \"ESCL Driver\" in the other computer's Papel profile settings."
+msgstr "Scanners compartilhados podem ser usados a partir de outros computadores na rede local selecionando \"Driver ESCL\" nas configurações de perfil Papel do outro computador."
 
 #: UiStrings.resx$Sharpen$Message
 msgid "Sharpen"
@@ -1915,18 +1866,6 @@ msgstr "Alterações não salvas"
 #: UiStrings.resx$UpArrowKey$Message
 msgid "Up"
 msgstr ""
-
-#: MiscResources.resx$UpdateProgress$Message
-msgid "Update Progress"
-msgstr "Progresso da Atualização"
-
-#: MiscResources.resx$UpdateCheckDisabled$Message
-msgid "Update checking is disabled."
-msgstr "Verificação de atualizações está desativada."
-
-#: MiscResources.resx$Updating$Message
-msgid "Updating..."
-msgstr "Atualizando..."
 
 #: MiscResources.resx$UploadingEmail$Message
 msgid "Uploading email..."

@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Икони от:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Проверка за обновяване</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>Да</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Даряване</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Профили</value>
@@ -226,7 +220,7 @@
     <value>Приложение</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Позволяване на само един екземпляр на NAPS2</value>
+    <value>Позволяване на само един екземпляр на Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>Относно</value>
@@ -364,13 +358,10 @@
     <value>Изпълнение във фонов режим</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Не е като други PDF скенери</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Настройки на OCR</value>
@@ -745,7 +736,7 @@
     <value>Интервал между сканиранията (в секунди):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Внасяне на изображения в NAPS2</value>
+    <value>Внасяне на изображения в Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Запис в един файл</value>
@@ -781,7 +772,7 @@
     <value>Споделяне на скенер</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Споделените скенери могат да се използват от други компютри в локалната мрежа, като изберете "ESCL драйвер" в настройките на NAPS2 профила на другия компютър.</value>
+    <value>Споделените скенери могат да се използват от други компютри в локалната мрежа, като изберете "ESCL драйвер" в настройките на Papel профила на другия компютър.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Споделени настройки на скенера</value>
@@ -790,7 +781,7 @@
     <value>Сигурни ли сте, че искате да спрете споделянето на {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Споделяне дори когато NAPS2 е затворен</value>
+    <value>Споделяне дори когато Papel е затворен</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Множество езици...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Странична лента</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Не откривате скенера си? Прочетете за ограниченията на Flatpak версията на NAPS2.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Клавишни комбинации</value>

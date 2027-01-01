@@ -15,9 +15,9 @@ public class StillImage
     private const string GUID_SCAN_PRINT_IMAGE = "{b441f425-8c6e-11d2-977a-0000f87a926f}";
     private const string GUID_SCAN_FAX_IMAGE = "{c00eb793-8c6e-11d2-977a-0000f87a926f}";
 
-    private const string REGKEY_AUTOPLAY_HANDLER_NAPS2 = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{1c3a7177-f3a7-439e-be47-e304a185f932}";
+    private const string REGKEY_AUTOPLAY_HANDLER_NAPS2 = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}";
     private const string REGKEY_STI_APP = @"SOFTWARE\Microsoft\Windows\CurrentVersion\StillImage\Registered Applications";
-    private const string REGKEY_STI_EVENT_NAPS2 = @"SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{1c3a7177-f3a7-439e-be47-e304a185f932}";
+    private const string REGKEY_STI_EVENT_NAPS2 = @"SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}";
     private const string REGKEY_IMAGE_EVENTS = @"SYSTEM\CurrentControlSet\Control\Class\{6bdd1fc6-810f-11d0-bec7-08002be2092f}\0000\Events";
 
     public void ParseArgs(string[] args)
@@ -50,23 +50,23 @@ public class StillImage
 
         using (var key1 = Registry.LocalMachine.CreateSubKey(REGKEY_AUTOPLAY_HANDLER_NAPS2))
         {
-            key1.SetValue("Action", "Scan with NAPS2");
+            key1.SetValue("Action", "Scan with Papel");
             key1.SetValue("CLSID", "WIACLSID");
             key1.SetValue("DefaultIcon", "sti.dll,0");
             key1.SetValue("InitCmdLine", $"/WiaCmd;{exe} /StiDevice:%1 /StiEvent:%2;");
-            key1.SetValue("Provider", "NAPS2");
+            key1.SetValue("Provider", "Papel");
         }
 
         using (var key2 = Registry.LocalMachine.CreateSubKey(REGKEY_STI_APP))
         {
-            key2.SetValue("NAPS2", exe);
+            key2.SetValue("Papel", exe);
         }
 
         using var key3 = Registry.LocalMachine.CreateSubKey(REGKEY_STI_EVENT_NAPS2);
         key3.SetValue("Cmdline", $"{exe} /StiDevice:%1 /StiEvent:%2");
-        key3.SetValue("Desc", "Scan with NAPS2");
+        key3.SetValue("Desc", "Scan with Papel");
         key3.SetValue("Icon", $"{exe},0");
-        key3.SetValue("Name", "NAPS2");
+        key3.SetValue("Name", "Papel");
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows7.0")]
@@ -75,7 +75,7 @@ public class StillImage
         Registry.LocalMachine.DeleteSubKey(REGKEY_AUTOPLAY_HANDLER_NAPS2, false);
         using (var key2 = Registry.LocalMachine.OpenSubKey(REGKEY_STI_APP, true))
         {
-            key2?.DeleteValue("NAPS2", false);
+            key2?.DeleteValue("Papel", false);
         }
         Registry.LocalMachine.DeleteSubKey(REGKEY_STI_EVENT_NAPS2, false);
 
@@ -84,7 +84,7 @@ public class StillImage
         {
             foreach (var eventType in events.GetSubKeyNames())
             {
-                events.DeleteSubKey(eventType + @"\{1C3A7177-F3A7-439E-BE47-E304A185F932}", false);
+                events.DeleteSubKey(eventType + @"\{3F5B0C52-6D0E-4A37-9A4C-58B7D1C9E2A4}", false);
             }
         }
     }

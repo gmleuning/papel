@@ -39,14 +39,14 @@ public static class ZipArchivePackager
         }
 
         var portableExe = Path.Combine(Paths.SolutionRoot, "NAPS2.App.PortableLauncher", "bin", "Release", "net462",
-            "NAPS2.Portable.exe");
+            "Papel.Portable.exe");
         if (!File.Exists(portableExe))
         {
             throw new Exception($"Could not find portable exe: {portableExe}");
         }
         if (!noSign)
         {
-            Output.Verbose("Signing NAPS2.Portable.exe");
+            Output.Verbose("Signing Papel.Portable.exe");
             WindowsSigning.SignFile(portableExe);
         }
         
@@ -59,8 +59,8 @@ public static class ZipArchivePackager
         }
         Output.Verbose("Creating Data/");
         archive.CreateEntry("Data/");
-        Output.Verbose("Compressing NAPS2.Portable.exe");
-        archive.CreateEntryFromFile(portableExe, "NAPS2.Portable.exe");
+        Output.Verbose("Compressing Papel.Portable.exe");
+        archive.CreateEntryFromFile(portableExe, "Papel.Portable.exe");
         
         Output.OperationEnd($"Packaged zip archive: {zipPath}");
     }

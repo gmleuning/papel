@@ -115,7 +115,6 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         storage.Set(x => x.LockUnspecifiedDevices, c.LockUnspecifiedDevices);
         storage.Set(x => x.NoUserProfiles, c.NoUserProfiles);
         storage.Set(x => x.AlwaysRememberDevice, c.AlwaysRememberDevice);
-        storage.Set(x => x.NoUpdatePrompt, c.NoUpdatePrompt);
         storage.Set(x => x.DisableSaveNotifications, c.DisableSaveNotifications);
         storage.Set(x => x.ComponentsPath, c.ComponentsPath);
         storage.Set(x => x.OcrTimeoutInSeconds, c.OcrTimeoutInSeconds);
@@ -190,7 +189,6 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         if (c.HideEmailButton) flags |= ToolbarButtons.EmailPdf;
         if (c.HidePrintButton) flags |= ToolbarButtons.Print;
         if (c.HideSettingsButton) flags |= ToolbarButtons.Settings;
-        if (c.HideDonateButton) flags |= ToolbarButtons.Donate;
         if (c.HideSidebar) flags |= ToolbarButtons.Sidebar;
         if (c.HideManualDuplex) flags |= ToolbarButtons.ManualDuplex;
         if (c.HideInterleave)  flags |= ToolbarButtons.Interleave;
@@ -220,10 +218,6 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         {
             storage.Set(x => x.BackgroundOperations, ImmutableHashSet.CreateRange(c.BackgroundOperations));
         }
-        storage.Set(x => x.CheckForUpdates, c.CheckForUpdates);
-        storage.Set(x => x.LastUpdateCheckDate, c.LastUpdateCheckDate);
-        storage.Set(x => x.FirstRunDate, c.FirstRunDate);
-        storage.Set(x => x.LastDonatePromptDate, c.LastDonatePromptDate);
         storage.Set(x => x.EnableOcr, c.EnableOcr);
         storage.Set(x => x.OcrLanguageCode, c.OcrLanguageCode);
         storage.Set(x => x.OcrMode, c.OcrMode);

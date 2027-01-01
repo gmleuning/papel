@@ -471,27 +471,9 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
-        internal static string CantFindScannerFlatpak {
-            get {
-                return ResourceManager.GetString("CantFindScannerFlatpak", resourceCulture);
-            }
-        }
-        
         internal static string Change {
             get {
                 return ResourceManager.GetString("Change", resourceCulture);
-            }
-        }
-        
-        internal static string CheckForUpdates {
-            get {
-                return ResourceManager.GetString("CheckForUpdates", resourceCulture);
-            }
-        }
-        
-        internal static string CheckingForUpdates {
-            get {
-                return ResourceManager.GetString("CheckingForUpdates", resourceCulture);
             }
         }
         
@@ -852,18 +834,6 @@ namespace NAPS2.Lang.Resources {
         internal static string DocumentCorrection {
             get {
                 return ResourceManager.GetString("DocumentCorrection", resourceCulture);
-            }
-        }
-        
-        internal static string Donate {
-            get {
-                return ResourceManager.GetString("Donate", resourceCulture);
-            }
-        }
-        
-        internal static string DonatePrompt {
-            get {
-                return ResourceManager.GetString("DonatePrompt", resourceCulture);
             }
         }
         
@@ -1365,12 +1335,6 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
-        internal static string Install {
-            get {
-                return ResourceManager.GetString("Install", resourceCulture);
-            }
-        }
-        
         internal static string Interface {
             get {
                 return ResourceManager.GetString("Interface", resourceCulture);
@@ -1434,12 +1398,6 @@ namespace NAPS2.Lang.Resources {
         internal static string Language {
             get {
                 return ResourceManager.GetString("Language", resourceCulture);
-            }
-        }
-        
-        internal static string LeaveAReview {
-            get {
-                return ResourceManager.GetString("LeaveAReview", resourceCulture);
             }
         }
         
@@ -1599,12 +1557,6 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
-        internal static string Naps2TitleFormat {
-            get {
-                return ResourceManager.GetString("Naps2TitleFormat", resourceCulture);
-            }
-        }
-        
         internal static string New {
             get {
                 return ResourceManager.GetString("New", resourceCulture);
@@ -1656,12 +1608,6 @@ namespace NAPS2.Lang.Resources {
         internal static string NotNow {
             get {
                 return ResourceManager.GetString("NotNow", resourceCulture);
-            }
-        }
-        
-        internal static string NoUpdates {
-            get {
-                return ResourceManager.GetString("NoUpdates", resourceCulture);
             }
         }
         
@@ -2106,12 +2052,6 @@ namespace NAPS2.Lang.Resources {
         internal static string Revert {
             get {
                 return ResourceManager.GetString("Revert", resourceCulture);
-            }
-        }
-        
-        internal static string ReviewPrompt {
-            get {
-                return ResourceManager.GetString("ReviewPrompt", resourceCulture);
             }
         }
         
@@ -2688,36 +2628,6 @@ namespace NAPS2.Lang.Resources {
         internal static string UpArrowKey {
             get {
                 return ResourceManager.GetString("UpArrowKey", resourceCulture);
-            }
-        }
-        
-        internal static string UpdateAvailable {
-            get {
-                return ResourceManager.GetString("UpdateAvailable", resourceCulture);
-            }
-        }
-        
-        internal static string UpdateCheckDisabled {
-            get {
-                return ResourceManager.GetString("UpdateCheckDisabled", resourceCulture);
-            }
-        }
-        
-        internal static string UpdateError {
-            get {
-                return ResourceManager.GetString("UpdateError", resourceCulture);
-            }
-        }
-        
-        internal static string UpdateProgress {
-            get {
-                return ResourceManager.GetString("UpdateProgress", resourceCulture);
-            }
-        }
-        
-        internal static string Updating {
-            get {
-                return ResourceManager.GetString("Updating", resourceCulture);
             }
         }
         

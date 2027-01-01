@@ -177,10 +177,6 @@ msgstr "Có lỗi khi đang xác thực.."
 msgid "An error occurred when trying to auto save."
 msgstr "Có lỗi xảy ra khi lưu tự động."
 
-#: MiscResources.resx$UpdateError$Message
-msgid "An error occurred when trying to install the update."
-msgstr "Có lỗi khi đang cập nhật.."
-
 #: MiscResources.resx$ErrorSaving$Message
 msgid "An error occurred when trying to save the file."
 msgstr "Có lỗi khi lưu tập tin."
@@ -205,10 +201,6 @@ msgstr "Đang thực thi lệnh nào đó. Bạn có muốn hủy lệnh và tho
 #: MiscResources.resx$BatchError$Message
 msgid "An unknown error occurred during the batch scan."
 msgstr ""
-
-#: MiscResources.resx$UpdateAvailable$Message
-msgid "An update is available."
-msgstr "Đã có phiên bản mới hơn.."
 
 #: UiStrings.resx$AppleDriver$Message
 msgid "Apple Driver"
@@ -385,10 +377,6 @@ msgstr ""
 msgid "CCITT4"
 msgstr ""
 
-#: UiStrings.resx$CantFindScannerFlatpak$Message
-msgid "Can't find your scanner? Read about limitations of the NAPS2 Flatpak."
-msgstr ""
-
 #: MiscResources.resx$Cancel$Message
 #: UiStrings.resx$Cancel$Message
 msgid "Cancel"
@@ -409,14 +397,6 @@ msgstr "Canh giữa"
 #: UiStrings.resx$Change$Message
 msgid "Change"
 msgstr "Thay đổi"
-
-#: UiStrings.resx$CheckForUpdates$Message
-msgid "Check for updates"
-msgstr "Kiểm tra phiên bản mới"
-
-#: MiscResources.resx$CheckingForUpdates$Message
-msgid "Checking..."
-msgstr "Đang kiểm tra..."
 
 #: UiStrings.resx$EmailProviderFormTitle$Message
 msgid "Choose Email Provider"
@@ -617,11 +597,6 @@ msgstr "Hiển thị tên:"
 
 #: UiStrings.resx$DocumentCorrection$Message
 msgid "Document Correction"
-msgstr ""
-
-#: MiscResources.resx$Donate$Message
-#: UiStrings.resx$Donate$Message
-msgid "Donate"
 msgstr ""
 
 #: UiStrings.resx$Done$Message
@@ -872,10 +847,6 @@ msgstr "Đang chèn..."
 msgid "Insert"
 msgstr ""
 
-#: MiscResources.resx$Install$Message
-msgid "Install {0}"
-msgstr ""
-
 #: UiStrings.resx$Interface$Message
 msgid "Interface"
 msgstr ""
@@ -920,10 +891,6 @@ msgstr ""
 msgid "Language"
 msgstr "Ngôn ngữ"
 
-#: MiscResources.resx$LeaveAReview$Message
-msgid "Leave a Review"
-msgstr ""
-
 #: SettingsResources.resx$DockStyle_Left$Message
 #: SettingsResources.resx$HorizontalAlign_Left$Message
 #: UiStrings.resx$LeftArrowKey$Message
@@ -938,13 +905,9 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: MiscResources.resx$ReviewPrompt$Message
-msgid "Like NAPS2?"
-msgstr ""
-
 #: UiStrings.resx$LoadIn$Message
-msgid "Load images into NAPS2"
-msgstr "Tải hình ảnh vào NAPS2"
+msgid "Load images into Papel"
+msgstr "Tải hình ảnh vào Papel"
 
 #: UiStrings.resx$MakePdfsSearchable$Message
 msgid "Make PDFs searchable using OCR"
@@ -1043,16 +1006,8 @@ msgstr "Quét nhiều (nhắc giữa quét)"
 #: MiscResources.resx$NAPS2$Message
 #: SdkResources.resx$NAPS2$Message
 #: UiStrings.resx$Naps2$Message
-msgid "NAPS2"
+msgid "Papel"
 msgstr ""
-
-#: UiStrings.resx$Naps2TitleFormat$Message
-msgid "NAPS2 - {0}"
-msgstr ""
-
-#: MiscResources.resx$DonatePrompt$Message
-msgid "NAPS2 is completely free. Consider making a donation."
-msgstr "NAPS2 miễn phí hoàn toàn. Bạn có thể ủng hộ tùy ý.."
 
 #: UiStrings.resx$NameOptional$Message
 msgid "Name (optional)"
@@ -1105,16 +1060,12 @@ msgstr "Chưa chọn nhà cung cấp.."
 msgid "No scanning device was found."
 msgstr "Không thấy thiết bị quét."
 
-#: MiscResources.resx$NoUpdates$Message
-msgid "No updates available."
-msgstr "Chưa có phiên bản mới.."
-
 #: SettingsResources.resx$TiffComp_None$Message
 msgid "None"
 msgstr ""
 
 #: UiStrings.resx$Naps2FullName$Message
-msgid "Not Another PDF Scanner"
+msgid "Papel"
 msgstr ""
 
 #: UiStrings.resx$NotNow$Message
@@ -1174,7 +1125,7 @@ msgid "One or more files could not be downloaded."
 msgstr "Một hoặc nhiều tập tin không thể được tải về."
 
 #: UiStrings.resx$SingleInstanceDesc$Message
-msgid "Only allow a single NAPS2 instance"
+msgid "Only allow a single Papel instance"
 msgstr ""
 
 #: UiStrings.resx$OpenFolder$Message
@@ -1626,7 +1577,7 @@ msgid "Share"
 msgstr ""
 
 #: UiStrings.resx$ShareAsService$Message
-msgid "Share even when NAPS2 is closed"
+msgid "Share even when Papel is closed"
 msgstr ""
 
 #: UiStrings.resx$SharedDeviceFormTitle$Message
@@ -1634,7 +1585,7 @@ msgid "Shared Scanner Settings"
 msgstr ""
 
 #: UiStrings.resx$ScannerSharingIntro$Message
-msgid "Shared scanners can be used from other computers on the local network by selecting \"ESCL Driver\" in the other computer's NAPS2 profile settings."
+msgid "Shared scanners can be used from other computers on the local network by selecting \"ESCL Driver\" in the other computer's Papel profile settings."
 msgstr ""
 
 #: UiStrings.resx$Sharpen$Message
@@ -1897,18 +1848,6 @@ msgstr "Thay đổi chưa được lưu"
 #: UiStrings.resx$UpArrowKey$Message
 msgid "Up"
 msgstr ""
-
-#: MiscResources.resx$UpdateProgress$Message
-msgid "Update Progress"
-msgstr "Tiến trình cập nhật"
-
-#: MiscResources.resx$UpdateCheckDisabled$Message
-msgid "Update checking is disabled."
-msgstr ""
-
-#: MiscResources.resx$Updating$Message
-msgid "Updating..."
-msgstr "Đang cập nhật..."
 
 #: MiscResources.resx$UploadingEmail$Message
 msgid "Uploading email..."

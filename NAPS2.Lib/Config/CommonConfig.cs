@@ -83,36 +83,6 @@ public class CommonConfig
     public bool DeviceListAsTextOnly { get; set; }
 
     [Common]
-    public bool NoUpdatePrompt { get; set; }
-
-    [Common]
-    public bool CheckForUpdates { get; set; }
-
-    [User]
-    public bool HasCheckedForUpdates { get; set; }
-
-    [User]
-    public DateTime? LastUpdateCheckDate { get; set; }
-
-    [User]
-    public bool HasBeenRun { get; set; }
-
-    [User]
-    public DateTime? FirstRunDate { get; set; }
-
-    [User]
-    public bool HasBeenPromptedForDonation { get; set; }
-
-    [User]
-    public DateTime? LastDonatePromptDate { get; set; }
-
-    [User]
-    public bool HasBeenPromptedForReview { get; set; }
-
-    [User]
-    public DateTime? LastReviewPromptDate { get; set; }
-
-    [Common]
     public bool DeleteAfterSaving { get; set; }
 
     [Common]

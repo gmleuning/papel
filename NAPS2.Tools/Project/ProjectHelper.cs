@@ -70,7 +70,7 @@ public static class ProjectHelper
     {
         version ??= GetCurrentVersionName();
         packageName ??= platform.PackageName();
-        var path = Path.Combine(Paths.Publish, version, $"naps2-{version}-{packageName}.{ext}");
+        var path = Path.Combine(Paths.Publish, version, $"papel-{version}-{packageName}.{ext}");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         return path;
     }
@@ -79,7 +79,7 @@ public static class ProjectHelper
     {
         var pfVar = "%PROGRAMFILES%";
         var pfPath = Environment.ExpandEnvironmentVariables(pfVar);
-        return Path.Combine(pfPath, "NAPS2");
+        return Path.Combine(pfPath, "Papel");
     }
 
     public static void DeleteInstallationFolder(Platform platform)
@@ -104,7 +104,7 @@ public static class ProjectHelper
     {
         for (int i = 0; i < 20; i++)
         {
-            var proc = Process.GetProcessesByName("NAPS2")
+            var proc = Process.GetProcessesByName("Papel")
                 .Where(x => x.StartTime > DateTime.Now - TimeSpan.FromSeconds(2))
                 .OrderBy(x => x.StartTime)
                 .FirstOrDefault();

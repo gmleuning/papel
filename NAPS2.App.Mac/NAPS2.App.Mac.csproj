@@ -12,8 +12,8 @@
     <TrimMode>partial</TrimMode>
     <CheckForIllegalCrossThreadCalls>false</CheckForIllegalCrossThreadCalls>
 
-    <Title>NAPS2 - Not Another PDF Scanner</Title>
-    <Product>NAPS2 - Not Another PDF Scanner</Product>
+    <Title>Papel</Title>
+    <Product>Papel</Product>
   </PropertyGroup>
 
   <Import Project="..\NAPS2.Setup\targets\CommonTargets.targets" />

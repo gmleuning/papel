@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>चिह्न प्रदाता:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>अद्यतन के लिए जाँच</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>दान करें</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profiles</value>
@@ -226,7 +220,7 @@
     <value>एप्लिकेशन</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Only allow a single NAPS2 instance</value>
+    <value>Only allow a single Papel instance</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>सॉफ्टवेयर के बारे में</value>
@@ -364,13 +358,10 @@
     <value>Run in Background</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>OCR Setup</value>
@@ -745,7 +736,7 @@
     <value>Time between scans (seconds):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>NAPS2 में छवियाँ लोड करें</value>
+    <value>Papel में छवियाँ लोड करें</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>एकल फ़ाइल में सेव करें</value>
@@ -781,7 +772,7 @@
     <value>Scanner Sharing</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Shared scanners can be used from other computers on the local network by selecting "ESCL Driver" in the other computer's NAPS2 profile settings.</value>
+    <value>Shared scanners can be used from other computers on the local network by selecting "ESCL Driver" in the other computer's Papel profile settings.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Shared Scanner Settings</value>
@@ -790,7 +781,7 @@
     <value>क्या आप वाकई शेयरिंग बंद करना चाहते हैं?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Share even when NAPS2 is closed</value>
+    <value>Share even when Papel is closed</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>एकाधिक भाषाएँ...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Sidebar</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>क्या आपको अपना स्कैनर नहीं मिल रहा है? नैप्स2 फ्लैटपैक की सीमाओं के बारे में पढ़ें।</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Keyboard Shortcuts</value>

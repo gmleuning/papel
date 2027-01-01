@@ -2,22 +2,19 @@
 
 #include "..\config\windows\setup.languages.iss"
 
-#define AppShortName             "NAPS2"
-#define AppLongName              "NAPS2 - Not Another PDF Scanner"
-#define AppCompany               "NAPS2 Software"
+#define AppShortName             "Papel"
+#define AppLongName              "Papel"
+#define AppCompany               "Papel"
 #define AppCopyrightStartYear    "2009"
 #define AppCopyrightEndYear      GetDateTimeString('yyyy','','')
 #define AppCopyrightCompany      "NAPS2 Contributors"
-#define ExeName                  "NAPS2.exe"
+#define ExeName                  "Papel.exe"
 
 [Setup]
 AppName={#AppLongName}
 AppVersion={#AppVersion}
 AppVerName={#AppShortName} {#AppVersionName}
 AppPublisher={#AppCompany}
-AppPublisherURL=https://www.naps2.com
-AppSupportURL=https://www.naps2.com/support
-AppUpdatesURL=https://www.naps2.com/download
 
 VersionInfoDescription={#AppShortName} installer
 VersionInfoVersion={#AppVersion}
@@ -41,7 +38,7 @@ UninstallDisplayName={#AppShortName}
 UninstallDisplayIcon={app}\{#ExeName}
 
 OutputDir=../publish/{#AppVersionName}
-OutputBaseFilename=naps2-{#AppVersionName}-{#AppPlatform}
+OutputBaseFilename=papel-{#AppVersionName}-{#AppPlatform}
 Compression=lzma2/ultra64
 LZMAUseSeparateProcess=yes
 SolidCompression=yes
@@ -65,27 +62,26 @@ Type: files; Name: "{app}\*.exe.config"
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\*.json"
 Type: filesandordirs; Name: "{app}\lib"
-; !clean32
 
 [Icons]
-Name: "{group}\NAPS2"; Filename: "{app}\{#ExeName}"
-Name: "{commondesktop}\NAPS2"; Filename: "{app}\{#ExeName}"; Tasks: desktopicon
+Name: "{group}\Papel"; Filename: "{app}\{#ExeName}"
+Name: "{commondesktop}\Papel"; Filename: "{app}\{#ExeName}"; Tasks: desktopicon
 
 [Registry]
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{1c3a7177-f3a7-439e-be47-e304a185f932}"; Flags: uninsdeletekey
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "Action"; ValueData: "Scan with NAPS2"
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "CLSID"; ValueData: "WIACLSID"
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "DefaultIcon"; ValueData: "sti.dll,0"
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "InitCmdLine"; ValueData: "/WiaCmd;{app}\{#ExeName} /StiDevice:%1 /StiEvent:%2;"
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "Provider"; ValueData: "NAPS2"
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "Action"; ValueData: "Scan with Papel"
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "CLSID"; ValueData: "WIACLSID"
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "DefaultIcon"; ValueData: "sti.dll,0"
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "InitCmdLine"; ValueData: "/WiaCmd;{app}\{#ExeName} /StiDevice:%1 /StiEvent:%2;"
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\Handlers\WIA_{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "Provider"; ValueData: "Papel"
 
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\StillImage\Registered Applications"; Flags:uninsdeletevalue; ValueType: string; ValueName: "NAPS2"; ValueData: "{app}\{#ExeName}"
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\StillImage\Registered Applications"; Flags:uninsdeletevalue; ValueType: string; ValueName: "Papel"; ValueData: "{app}\{#ExeName}"
 
-Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{1c3a7177-f3a7-439e-be47-e304a185f932}"; Flags: uninsdeletekey
-Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "Cmdline"; ValueData: "{app}\{#ExeName} /StiDevice:%1 /StiEvent:%2"
-Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "Desc"; ValueData: "Scan with NAPS2"
-Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#ExeName},0"
-Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{1c3a7177-f3a7-439e-be47-e304a185f932}"; ValueType: string; ValueName: "Name"; ValueData: "NAPS2"
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "Cmdline"; ValueData: "{app}\{#ExeName} /StiDevice:%1 /StiEvent:%2"
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "Desc"; ValueData: "Scan with Papel"
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#ExeName},0"
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\StillImage\Events\STIProxyEvent\{{3f5b0c52-6d0e-4a37-9a4c-58b7d1c9e2a4}"; ValueType: string; ValueName: "Name"; ValueData: "Papel"
 
 Root: HKCR; Subkey: ".pdf\OpenWithProgids"; ValueType: string; ValueName: "{#AppShortName}"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCR; Subkey: ".jpg\OpenWithProgids"; ValueType: string; ValueName: "{#AppShortName}"; ValueData: ""; Flags: uninsdeletevalue

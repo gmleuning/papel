@@ -493,13 +493,6 @@ public class WpfEtoPlatform : EtoPlatform
         }
     }
 
-    public override void ConfigureDonateButton(Button button)
-    {
-        var native = (SWC.Control) button.ToNative();
-        native.BorderBrush = new SWM.SolidColorBrush(SWM.Color.FromRgb(0xfb, 0xad, 0x5f));
-        native.BorderThickness = new SW.Thickness(2);
-    }
-
     public override MessageDialogResult ShowMessageDialog(Window? owner, MessageDialogOptions options)
     {
         var buttons = options.GetButtons(ButtonOrder).ToList();

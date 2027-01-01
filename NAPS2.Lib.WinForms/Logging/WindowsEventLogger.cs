@@ -2,7 +2,7 @@
 
 public class WindowsEventLogger : IEventLogger
 {
-    private const string SOURCE_NAME = "NAPS2";
+    private const string SOURCE_NAME = "Papel";
     private const string LOG_NAME = "Application";
 
     private readonly Naps2Config _config;

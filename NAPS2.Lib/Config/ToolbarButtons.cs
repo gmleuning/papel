@@ -22,6 +22,7 @@ public enum ToolbarButtons
     Language = 1 << 15,
     Settings = 1 << 16,
     About = 1 << 17,
+    // Unused; kept so that saved settings that mention it can still be read
     Donate = 1 << 18,
     Sidebar = 1 << 19,
     ManualDuplex =  1 << 20,

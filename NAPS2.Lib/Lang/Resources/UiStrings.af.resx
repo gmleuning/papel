@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AboutFormTitle" xml:space="preserve">
-    <value>Meer omtrent NAPS2</value>
+    <value>Meer omtrent Papel</value>
   </data>
   <data name="CopyrightFormat" xml:space="preserve">
     <value>Kopiereg {0} NAPS2-bydraers</value>
@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Ikone van:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Kyk vir nuwe weergawes</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>Goed</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Retry</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Skenk</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profiele</value>
@@ -226,10 +220,10 @@
     <value>Toepassing</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Laat slegs 'n enkele NAPS2-instansie toe</value>
+    <value>Laat slegs 'n enkele Papel-instansie toe</value>
   </data>
   <data name="About" xml:space="preserve">
-    <value>Meer omtrent NAPS2</value>
+    <value>Meer omtrent Papel</value>
   </data>
   <data name="Zoom" xml:space="preserve">
     <value>Zoom</value>
@@ -364,13 +358,10 @@
     <value>Hardloop in agtergrond</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Netta A+ PDF Skandeerder</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>OCR Opstel</value>
@@ -745,7 +736,7 @@
     <value>Time between scans (seconds):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Laai Beelde in tot NAPS2</value>
+    <value>Laai Beelde in tot Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Stoor na 'n enkele lêer</value>
@@ -781,7 +772,7 @@
     <value>Skandeerder Deel</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Gedeelde skandeerders kan vanaf ander rekenaars op die plaaslike netwerk gebruik word deur "ESCL Driver" in die ander rekenaar se NAPS2-profielinstellings te kies.</value>
+    <value>Gedeelde skandeerders kan vanaf ander rekenaars op die plaaslike netwerk gebruik word deur "ESCL Driver" in die ander rekenaar se Papel-profielinstellings te kies.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Gedeelde skandeer-instellings</value>
@@ -790,7 +781,7 @@
     <value>Bevestig stop van deel {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Deel selfs wanneer NAPS2 toe is</value>
+    <value>Deel selfs wanneer Papel toe is</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Veelvuldige Tale...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Sidebar</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Can't find your scanner? Read about limitations of the NAPS2 Flatpak.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Keyboard Shortcuts</value>

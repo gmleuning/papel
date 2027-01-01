@@ -21,17 +21,11 @@
   <data name="IconsFrom" xml:space="preserve">
     <value>Použité ikony:</value>
   </data>
-  <data name="CheckForUpdates" xml:space="preserve">
-    <value>Vyhledat aktualizace</value>
-  </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Zkusit znovu</value>
-  </data>
-  <data name="Donate" xml:space="preserve">
-    <value>Darovat</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profily</value>
@@ -226,7 +220,7 @@
     <value>Aplikace</value>
   </data>
   <data name="SingleInstanceDesc" xml:space="preserve">
-    <value>Povolit pouze jednu instanci NAPS2</value>
+    <value>Povolit pouze jednu instanci Papel</value>
   </data>
   <data name="About" xml:space="preserve">
     <value>O aplikaci</value>
@@ -364,13 +358,10 @@
     <value>Spustit na pozadí</value>
   </data>
   <data name="Naps2" xml:space="preserve">
-    <value>NAPS2</value>
-  </data>
-  <data name="Naps2TitleFormat" xml:space="preserve">
-    <value>NAPS2 - {0}</value>
+    <value>Papel</value>
   </data>
   <data name="Naps2FullName" xml:space="preserve">
-    <value>Not Another PDF Scanner</value>
+    <value>Papel</value>
   </data>
   <data name="OcrSetupFormTitle" xml:space="preserve">
     <value>Nastavení OCR</value>
@@ -745,7 +736,7 @@
     <value>Čas mezi skeny (vteřiny):</value>
   </data>
   <data name="LoadIn" xml:space="preserve">
-    <value>Nahrát obrázky do NAPS2</value>
+    <value>Nahrát obrázky do Papel</value>
   </data>
   <data name="SaveToSingleFile" xml:space="preserve">
     <value>Uložit do jednoho souboru</value>
@@ -781,7 +772,7 @@
     <value>Sdílení skeneru</value>
   </data>
   <data name="ScannerSharingIntro" xml:space="preserve">
-    <value>Sdílené skenery lze používat z jiných počítačů v místní síti výběrem možnosti "ESCL ovladač" v nastavení profilu NAPS2 jiného počítače.</value>
+    <value>Sdílené skenery lze používat z jiných počítačů v místní síti výběrem možnosti "ESCL ovladač" v nastavení profilu Papel jiného počítače.</value>
   </data>
   <data name="SharedDeviceFormTitle" xml:space="preserve">
     <value>Nastavení sdíleného skeneru</value>
@@ -790,7 +781,7 @@
     <value>Opravdu chcete přestat sdílet {0}?</value>
   </data>
   <data name="ShareAsService" xml:space="preserve">
-    <value>Sdílet, i když je NAPS2 zavřený</value>
+    <value>Sdílet, i když je Papel zavřený</value>
   </data>
   <data name="MultipleLanguages" xml:space="preserve">
     <value>Více jazyků...</value>
@@ -851,9 +842,6 @@
   </data>
   <data name="ToggleSidebar" xml:space="preserve">
     <value>Postranní panel</value>
-  </data>
-  <data name="CantFindScannerFlatpak" xml:space="preserve">
-    <value>Nemůžete najít skener? Přečtěte si o omezeních Flatpaku NAPS2.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
     <value>Klávesové zkratky</value>

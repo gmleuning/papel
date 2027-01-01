@@ -38,8 +38,8 @@ public class FileConfigScopeTests : ContextualTests
         Assert.Equal("fr", scope.GetOrDefault(c => c.Culture));
 
         // Setting a different value shouldn't affect the first
-        scope.Set(c => c.CheckForUpdates, true);
-        Assert.True(scope.GetOrDefault(c => c.CheckForUpdates));
+        scope.Set(c => c.DeleteAfterSaving, true);
+        Assert.True(scope.GetOrDefault(c => c.DeleteAfterSaving));
         Assert.Equal("fr", scope.GetOrDefault(c => c.Culture));
 
         // Lock the file
@@ -50,7 +50,7 @@ public class FileConfigScopeTests : ContextualTests
             scope.Set(c => c.ThumbnailSize, 64);
             Assert.Equal("de", scope.GetOrDefault(c => c.Culture));
             Assert.Equal(64, scope.GetOrDefault(c => c.ThumbnailSize));
-            Assert.True(scope.GetOrDefault(c => c.CheckForUpdates));
+            Assert.True(scope.GetOrDefault(c => c.DeleteAfterSaving));
 
             // Now directly modify the file
             Assert.False(scope.Has(c => c.DisableAutoSave));
@@ -83,6 +83,29 @@ public class FileConfigScopeTests : ContextualTests
         Assert.Equal("true", doc.Descendants("DisableAutoSave").Single().Value);
         Assert.Equal("test_path", doc.Descendants("ComponentsPath").Single().Value);
         Assert.Equal("false", doc.Descendants("NoUserProfiles").Single().Value);
+    }
+
+    [Fact]
+    public void ReadsConfigWithRemovedSettings()
+    {
+        // Saved by versions that still had update checks and donation prompts
+        var configPath = P("config.xml");
+        File.WriteAllText(configPath, $"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <UserConfig>
+              <Version>{CommonConfig.CURRENT_VERSION}</Version>
+              <CheckForUpdates>true</CheckForUpdates>
+              <FirstRunDate>2026-11-01T12:00:00.0000000-07:00</FirstRunDate>
+              <HasBeenPromptedForDonation>true</HasBeenPromptedForDonation>
+              <HiddenButtons>Scan, Donate</HiddenButtons>
+              <Culture>fr</Culture>
+            </UserConfig>
+            """);
+        var scope = new FileConfigScope<CommonConfig>(configPath,
+            new ConfigSerializer(ConfigReadMode.All, ConfigRootName.UserConfig), ConfigScopeMode.ReadWrite);
+
+        Assert.Equal("fr", scope.GetOrDefault(c => c.Culture));
+        Assert.True(scope.GetOrDefault(c => c.HiddenButtons).HasFlag(ToolbarButtons.Scan));
     }
 
     [Fact]

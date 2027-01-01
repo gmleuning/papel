@@ -10,7 +10,6 @@ using NAPS2.Platform.Windows;
 using NAPS2.Recovery;
 using NAPS2.Remoting;
 using NAPS2.Scan;
-using NAPS2.Update;
 
 namespace NAPS2.EtoForms.Desktop;
 
@@ -23,7 +22,6 @@ public class DesktopController
     private readonly OperationProgress _operationProgress;
     private readonly Naps2Config _config;
     private readonly IOperationFactory _operationFactory;
-    private readonly IUpdateChecker _updateChecker;
     private readonly INotify _notify;
     private readonly ImageClipboard _imageClipboard;
     private readonly ImageListActions _imageListActions;
@@ -44,7 +42,7 @@ public class DesktopController
     public DesktopController(ScanningContext scanningContext, UiImageList imageList,
         RecoveryStorageManager recoveryStorageManager, ThumbnailController thumbnailController,
         OperationProgress operationProgress, Naps2Config config, IOperationFactory operationFactory,
-        IUpdateChecker updateChecker, INotify notify,
+        INotify notify,
         ImageClipboard imageClipboard, ImageListActions imageListActions,
         DialogHelper dialogHelper,
         DesktopImagesController desktopImagesController,
@@ -59,7 +57,6 @@ public class DesktopController
         _operationProgress = operationProgress;
         _config = config;
         _operationFactory = operationFactory;
-        _updateChecker = updateChecker;
         _notify = notify;
         _imageClipboard = imageClipboard;
         _imageListActions = imageListActions;
@@ -91,82 +88,6 @@ public class DesktopController
         ImportFilesFromCommandLine();
         InitThumbnailRendering();
         _editWithController.LoadAppIcon().AssertNoAwait();
-        SetFirstRunDate();
-        ShowDonationOrReviewPrompt();
-        ShowUpdatePrompt();
-    }
-
-    private void ShowDonationOrReviewPrompt()
-    {
-        // Show a review prompt after a month of using the Microsoft Store msix version
-#if MSI
-        if (WindowsEnvironment.IsRunningAsMsix &&
-            !_config.Get(c => c.HasBeenPromptedForReview) &&
-            DateTime.Now - _config.Get(c => c.FirstRunDate) > TimeSpan.FromDays(30))
-        {
-            var transact = _config.User.BeginTransaction();
-            transact.Set(c => c.HasBeenPromptedForReview, true);
-            transact.Set(c => c.LastReviewPromptDate, DateTime.Now);
-            transact.Commit();
-            _notify.ReviewPrompt();
-        }
-#endif
-        // Show a donation prompt after a month of use
-#if !MSI
-        if (!_config.Get(c => c.HiddenButtons).HasFlag(ToolbarButtons.Donate) &&
-            !_config.Get(c => c.HasBeenPromptedForDonation) &&
-            DateTime.Now - _config.Get(c => c.FirstRunDate) > TimeSpan.FromDays(30))
-        {
-            var transact = _config.User.BeginTransaction();
-            transact.Set(c => c.HasBeenPromptedForDonation, true);
-            transact.Set(c => c.LastDonatePromptDate, DateTime.Now);
-            transact.Commit();
-            _notify.DonatePrompt();
-        }
-#endif
-    }
-
-    private void ShowUpdatePrompt()
-    {
-#if !MSI
-        if (OperatingSystem.IsWindows() &&
-            _config.Get(c => c.CheckForUpdates) &&
-            !_config.Get(c => c.NoUpdatePrompt) &&
-            (!_config.Get(c => c.HasCheckedForUpdates) ||
-             _config.Get(c => c.LastUpdateCheckDate) < DateTime.Now - UpdateChecker.CheckInterval))
-        {
-            _updateChecker.CheckForUpdates().ContinueWith(task =>
-            {
-                if (task.IsFaulted)
-                {
-                    Log.ErrorException("Error checking for updates", task.Exception!);
-                }
-                else
-                {
-                    var transact = _config.User.BeginTransaction();
-                    transact.Set(c => c.HasCheckedForUpdates, true);
-                    transact.Set(c => c.LastUpdateCheckDate, DateTime.Now);
-                    transact.Commit();
-                }
-                var update = task.Result;
-                if (update != null)
-                {
-                    _notify.UpdateAvailable(_updateChecker, update);
-                }
-            }).AssertNoAwait();
-        }
-#endif
-    }
-
-    private void SetFirstRunDate()
-    {
-        if (!_config.Get(c => c.HasBeenRun))
-        {
-            var transact = _config.User.BeginTransaction();
-            transact.Set(c => c.HasBeenRun, true);
-            transact.Set(c => c.FirstRunDate, DateTime.Now);
-            transact.Commit();
-        }
     }
 
     public void Cleanup()

@@ -97,14 +97,6 @@ public class WinFormsEtoPlatform : EtoPlatform
         }
     }
 
-    public override void ConfigureDonateButton(Button button)
-    {
-        var native = (WF.Button) button.ToNative();
-        native.FlatStyle = WF.FlatStyle.Flat;
-        native.FlatAppearance.BorderColor = Color.FromRgb(0xfbad5f).ToSD();
-        native.FlatAppearance.BorderSize = 2;
-    }
-
     public override MessageDialogResult ShowMessageDialog(Window? owner, MessageDialogOptions options)
     {
         var page = new WF.TaskDialogPage

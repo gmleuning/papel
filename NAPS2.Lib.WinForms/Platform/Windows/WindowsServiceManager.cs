@@ -12,7 +12,7 @@ public class WindowsServiceManager(ProcessCoordinator processCoordinator)
     private static string ShortcutPath =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "Microsoft\\Windows\\Start Menu\\Programs\\Startup\\NAPS2 Scanner Sharing.lnk");
+            "Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Papel Scanner Sharing.lnk");
 
     public bool CanRegister => true;
 
